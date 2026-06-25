@@ -1,0 +1,142 @@
+{
+  "CONTACTS": "جهات الاتصال",
+  "OPTIONS": "خيارات",
+  "EXCEPTIONS": "استثناءات",
+  "GROUPS": "المجموعات",
+  "OBJECTIVES": "الأهداف",
+  "LANGUAGE": "اللغة",
+  "SETTINGS": "الإعدادات",
+  "login": {
+    "title": "تسجيل الدخول EchoParrot",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "تسجيل الدخول",
+    "loading": "جاري تسجيل الدخول...",
+    "error": "فشل تسجيل الدخول"
+  },
+  "contact": {
+    "name": "الاسم",
+    "phone": "الهاتف",
+    "group": "المجموعة",
+    "details": "تفاصيل جهة الاتصال",
+    "list": "قائمة جهات الاتصال",
+    "noContacts": "لا توجد جهات اتصال مسجلة",
+    "nameRequired": "الاسم مطلوب",
+    "ungrouped": "غير مصنف",
+    "selectAtLeastOne": "يرجى اختيار جهة اتصال واحدة على الأقل",
+    "noContactSelected": "لم يتم اختيار جهة اتصال",
+    "errorAddingToGroup": "خطأ في إضافة جهات الاتصال إلى المجموعة",
+    "contactsAddedToGroup": "{count} جهة اتصال مضافة إلى المجموعة",
+    "invalidNumber": "رقم غير صالح لـ {country}"
+  },
+  "buttons": {
+    "createGroup": "+ إنشاء مجموعة",
+    "selectAll": "تحديد الكل",
+    "deselectAll": "إلغاء تحديد الكل",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "add": "إضافة",
+    "send": "إرسال",
+    "logout": "تسجيل الخروج",
+    "back": "رجوع",
+    "edit": "تعديل",
+    "remove": "إزالة",
+    "create": "إنشاء",
+    "addObjective": "إضافة هدف",
+    "lightMode": "التبديل إلى الوضع الفاتح",
+    "darkMode": "التبديل إلى الوضع الداكن"
+  },
+  "group": {
+    "createTitle": "مجموعة جديدة",
+    "namePlaceholder": "اسم المجموعة",
+    "nameRequired": "اسم المجموعة مطلوب",
+    "confirmDelete": "حذف هذه المجموعة؟",
+    "notFound": "المجموعة غير موجودة",
+    "selectGroup": "اختر مجموعة",
+    "contactsCount": "{count} جهة اتصال في هذه المجموعة",
+    "addContact": "إضافة جهة اتصال",
+    "contactName": "اسم جهة الاتصال",
+    "contactPhone": "رقم الهاتف",
+    "list": "المجموعات",
+    "addGroupToGoal": "إضافة مجموعة إلى هدف",
+    "serverError": "لم يعد الخادم معرف المجموعة",
+    "noGroupSelected": "لم يتم اختيار مجموعة"
+  },
+  "dialer": {
+    "title": "EchoParrot Dialer",
+    "placeholder": "اتصل برقم",
+    "call": "اتصال",
+    "clear": "مسح"
+  },
+  "notifications": {
+    "success": "تمت العملية بنجاح",
+    "error": "خطأ",
+    "languageChanged": "تم تغيير اللغة",
+    "groupCreated": "تم إنشاء المجموعة وإضافة {count} جهة اتصال",
+    "groupAddedToGoal": "تمت إضافة المجموعة إلى الهدف"
+  },
+  "exceptions": {
+    "websites": "قائمة المواقع",
+    "domainPlaceholder": "اسم النطاق",
+    "domainRequired": "الرجاء إدخال اسم النطاق",
+    "alreadyExists": "هذا الرابط موجود بالفعل في القائمة",
+    "noWebsites": "لا توجد عناوين في القائمة"
+  },
+  "options": {
+    "features": "الميزات",
+    "click2call": "النقر للاتصال العام",
+    "click2callDesc": "تمكين النقر للاتصال على جميع أرقام الهواتف المكتشفة",
+    "numberOverlay": "تراكب الأرقام",
+    "numberOverlayDesc": "يعرض تراكبًا على أرقام الهواتف المكتشفة",
+    "powerDialer": "PowerDialer",
+    "powerDialerDesc": "تمكين وضع PowerDialer للاتصال السريع",
+    "numberFormatting": "تنسيق الأرقام",
+    "enableFormatting": "تمكين التنسيق حسب البلد",
+    "selectCountry": "اختر بلدًا",
+    "searchCountry": "ابحث عن بلد...",
+    "selected": "محدد",
+    "enabled": "مفعل"
+  },
+  "objectives": {
+    "title": "الأهداف",
+    "select": "اختر هدفًا",
+    "loading": "جاري التحميل...",
+    "add": "إضافة هدف",
+    "idPlaceholder": "معرف الهدف",
+    "namePlaceholder": "اسم الهدف",
+    "requiredFields": "الرجاء ملء جميع الحقول",
+    "addObjective": "إضافة هدف",
+    "currentObjectives": "الأهداف الحالية",
+    "noObjectives": "لا توجد أهداف متاحة",
+    "pushToGoal": "إرسال إلى الهدف",
+    "pushToGroup": "إرسال إلى المجموعة",
+    "addContactToGoal": "إضافة إلى الهدف",
+    "selectGoal": "اختر هدفًا",
+    "goToEchoParrot": "انتقل إلى EchoParrot",
+    "addToExistingGroup": "إضافة إلى مجموعة موجودة",
+    "goalNotFound": "لم يتم العثور على الهدف",
+    "errorPushingToGoal": "خطأ في إرسال جهات الاتصال إلى الهدف",
+    "noGoalSelected": "الرجاء اختيار هدف"
+  },
+  "theme": {
+    "light": "فاتح",
+    "dark": "داكن",
+    "toggle": "تبديل المظهر"
+  },
+  "powerDialer": {
+    "title": "Power Dialer",
+    "contactList": "قائمة جهات الاتصال",
+    "selectAll": "تحديد الكل",
+    "deselectAll": "إلغاء تحديد الكل",
+    "callSelected": "الاتصال بالمحدد",
+    "addToGoal": "إضافة إلى الهدف"
+  },
+  "status": {
+    "loading": "جاري التحميل...",
+    "saving": "جاري الحفظ...",
+    "saved": "تم الحفظ بنجاح",
+    "failed": "فشلت العملية",
+    "deleted": "تم الحذف بنجاح"
+  }
+}

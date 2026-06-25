@@ -1,0 +1,637 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* Variables pour le thème sombre */
+:root {
+  --dark-bg: #000000;
+  --dark-text: #ffffff;
+  --dark-card: #0d0d0d;
+  --dark-border: #1f2937;
+  --dark-primary: #0f766e;
+  --dark-primary-hover: #0d9488;
+  --dark-secondary: #0f766e;
+  --dark-danger: #ef4444;
+  --dark-input: #111111;
+  --dark-placeholder: #6b7280;
+  --dark-transparent: rgba(255, 255, 255, 0.04);
+  --dark-danger-hover: rgba(30, 30, 30, 0.9);
+  --dark-border-blue: #0f766e;
+  --dark-border-red: #ef4444;
+  --dark-light-blue: rgba(15, 118, 110, 0.2);
+  --dark-primary-light: rgba(15, 118, 110, 0.12);
+  --dark-accent: #0f766e;
+  --button-font-size: 14px;
+  --tab-font-size: 14px;
+}
+button, .button, .MuiButton-root {
+  font-size: var(--button-font-size) !important;
+}
+/* Variables pour le thème clair */
+[data-theme="light"] {
+  --dark-bg: #ffffff;
+  --dark-text: #000000;
+  --dark-card: #f9fafb;
+  --dark-border: #e5e7eb;
+  --dark-primary: #0f766e;
+  --dark-primary-hover: #0d9488;
+  --dark-secondary: #0f766e;
+  --dark-danger: #dc2626;
+  --dark-input: #ffffff;
+  --dark-placeholder: #9ca3af;
+  --dark-transparent: rgba(0, 0, 0, 0.04);
+  --dark-danger-hover: rgba(240, 240, 240, 0.9);
+  --dark-border-blue: #0f766e;
+  --dark-border-red: #dc2626;
+  --dark-light-blue: rgba(15, 118, 110, 0.1);
+  --dark-primary-light: rgba(15, 118, 110, 0.08);
+  --dark-accent: #0f766e;
+}
+
+/* Reset et styles de base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  font-size:30;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  line-height: 1.6;
+  background-color: var(--dark-bg);
+  color: var(--dark-text);
+  font-size:30;
+}
+
+
+
+
+/* Header Container */
+.header-container {
+  position: relative;
+  height: 60px;
+  margin-bottom: 15px;
+}
+/* Logo principal */
+.main-logo {
+  height: 50px;
+  position: absolute;
+  left: 5px;
+  top: 0px;
+  z-index: 101;
+}
+/* Logo dans le header */
+.header-container .logo {
+  height: 40px;
+  margin-right: 15px;
+}
+
+/* Conteneur principal */
+.popup-container {
+  width: 90vh;
+  min-height: 50vh;
+  padding: 15px;
+  font-family: 'Poppins', sans-serif;
+  overflow: auto;
+  background-color: var(--dark-bg);
+  color: var(--dark-text);
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Logo */
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  height: 80px;
+  margin-right: 15px;
+}
+
+/* Header Actions */
+.header-actions {
+  display: flex;
+  gap: 8px;
+  position: absolute;
+  top: -10px;
+  right: -15px;
+  align-items: center;
+  z-index: 100;
+}
+
+.header-actions .MuiIconButton-root {
+  padding: 6px;
+  background-color: var(--dark-primary) !important;
+  color: white;
+  border: 1px solid var(--dark-border);
+  margin: 0;
+}
+
+.header-actions .MuiIconButton-root:hover {
+  background-color: var(--dark-primary-hover) !important;
+  opacity: 0.7;
+}
+
+.header-actions .MuiSvgIcon-root {
+  font-size: 1.2rem;
+}
+
+/* Onglets */
+.tab-container {
+  margin-top: 60px;
+  border-bottom: 1px solid var(--dark-border);
+  margin-bottom: 20px;
+}
+
+.tab-buttons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+.tab-button {
+  padding: 10px 20px;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--dark-text);
+  transition: all 0.2s ease;
+  border-radius: 4px 4px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: var(--tab-font-size) !important;
+}
+
+.tab-button:hover {
+  background-color: var(--dark-primary-light);
+}
+
+.tab-button.active {
+  background-color: var(--dark-card);
+  border-bottom: 2px solid var(--dark-primary);
+  font-weight: 600;
+}
+
+/* Cartes */
+.card {
+  background-color: var(--dark-card);
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid var(--dark-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Boutons */
+.button {
+  padding: 8px 16px;
+  background-color: var(--dark-primary) !important;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+}
+
+.button:hover {
+  background-color: var(--dark-primary-hover) !important;
+  opacity: 0.7;
+  transform: translateY(-2px);
+}
+
+.button-primary {
+  background-color: var(--dark-primary) !important;
+}
+
+.button-secondary {
+  background-color: var(--dark-secondary) !important;
+}
+
+.button-danger {
+  background-color: var(--dark-danger);
+}
+
+.button-light-blue {
+  background-color: var(--dark-light-blue);
+  color: var(--dark-text);
+}
+
+.button-transparent {
+  background-color: transparent;
+  padding: 12px 24px;
+  color: var(--dark-text);
+  border: 1px solid var(--dark-primary);
+}
+
+.button-transparent:hover {
+  background-color: var(--dark-primary-light);
+}
+
+.button-danger-hover {
+  background-color: var(--dark-danger-hover);
+  color: var(--dark-text);
+}
+
+/* Formulaires */
+.input-field {
+  width: 100%;
+  padding: 8px;
+  background-color: var(--dark-input);
+  color: var(--dark-text);
+  border: 1px solid var(--dark-border);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+  font-family: 'Poppins', sans-serif;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--dark-primary);
+  box-shadow: 0 0 0 2px var(--dark-primary-light);
+}
+
+.input-field-large {
+  padding: 12px;
+  font-size: 16px;
+}
+
+/* Listes */
+.contact-list {
+  max-height: 600px;
+  overflow-y: auto;
+  border: 1px solid var(--dark-border);
+  border-radius: 8px;
+  padding: 10px;
+  background-color: var(--dark-card);
+}
+
+.contact-item {
+  padding: 10px;
+  border-bottom: 1px solid var(--dark-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--dark-input);
+  color: var(--dark-text);
+  transition: all 0.2s ease;
+}
+
+.popup-contact-name {
+  line-height: 1.2;
+  margin-bottom: 4px;
+  max-width: 520px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.popup-contact-phone {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  opacity: 0.9;
+}
+
+.contact-item:hover {
+  background-color: var(--dark-transparent);
+}
+
+/* Groupes */
+.group-item {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  position: relative;
+  background-color: var(--dark-input);
+  border: 1px solid var(--dark-border);
+  transition: all 0.2s ease;
+}
+
+.group-item:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Messages */
+.error-message {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--dark-danger);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.success-message {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--dark-primary);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  animation: fadeIn 0.3s ease-in;
+}
+
+/* Formulaire de connexion */
+.login-container {
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 20px;
+  background-color: var(--dark-card);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-container input {
+  margin-bottom: 10px;
+}
+
+.login-logo {
+  height: 140px;
+  margin-bottom: 20px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+/*.login-logo:hover {
+  transform: scale(1.05) rotate(5deg);
+  filter: drop-shadow(0 0 8px rgba(69, 164, 241, 0.7));
+}*/
+
+/* Toggle switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 34px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+  background-color: var(--dark-secondary);
+}
+
+input:checked + .toggle-slider:before {
+  transform: translateX(26px);
+}
+
+/* Layout */
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+
+.flex-gap {
+  display: flex;
+  gap: 10px;
+}
+
+/* Utilitaires */
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+.max-w-800 {
+  max-width: 800px;
+}
+
+.max-w-900 {
+  max-width: 900px;
+}
+
+.m-auto {
+  margin: 0 auto;
+}
+
+/* Styles pour les titres de groupe */
+.group-item h4 {
+  transition: color 0.2s;
+  cursor: pointer;
+}
+
+.group-item h4:hover {
+  color: var(--dark-primary);
+  text-decoration: underline;
+}
+
+/* Menu déroulant */
+.MuiPaper-root {
+  background-color: var(--dark-card) !important;
+  color: var(--dark-text) !important;
+  font-family: 'Poppins', sans-serif !important;
+}
+
+.MuiMenuItem-root {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.MuiMenuItem-root:hover {
+  background-color: var(--dark-primary-light) !important;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+  .popup-container {
+    width: 100%;
+    padding: 15px;
+  }
+
+  .tab-container {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 15px;
+  }
+
+  .tab-buttons {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .tab-button {
+    width: 100%;
+    text-align: left;
+  }
+
+  .header-actions {
+    position: static;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    height: 30px;
+  }
+
+  .input-field, .input-field-large {
+    padding: 10px;
+  }
+
+  .error-message, .success-message {
+    width: 90%;
+    right: 5%;
+    padding: 10px 15px;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+/* Styles spécifiques */
+.add-contact-form {
+  background-color: var(--dark-transparent);
+  padding: 15px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+.objective-dropdown {
+  margin: 15px 0;
+  background: var(--dark-transparent);
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.objective-dropdown label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: var(--dark-text);
+}
+
+#objective-select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--dark-border);
+  border-radius: 4px;
+  background-color: var(--dark-input);
+  color: var(--dark-text);
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.objectives-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.objectives-modal-content {
+  background-color: var(--dark-card);
+  border-radius: 8px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--dark-border);
+}
+
+/* Styles RTL */
+[dir="rtl"] .tab-buttons {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .flex-gap {
+  flex-direction: row-reverse;
+}
+
+.MuiChip-root {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 0.75rem !important;
+  height: 24px !important;
+  background-color: #1e7d7380 !important;
+}
+
+.MuiChip-label {
+  padding: 0 8px !important;
+}
+
+/* Rendre les icônes plus claires en mode dark */
+[data-theme="dark"] .MuiSvgIcon-root {
+  color: #ffffff !important; /* Blanc pur */
+  opacity: 0.9 !important;
+  filter: brightness(1.2) !important;
+}
+
+/* Option : effet au survol */
+[data-theme="dark"] .MuiIconButton-root:hover .MuiSvgIcon-root {
+  filter: brightness(1.5) !important;
+}

@@ -1,0 +1,146 @@
+{
+  "CONTACTS": "CONTACTS",
+  "OPTIONS": "OPTIONS",
+  "EXCEPTIONS": "EXCEPTIONS",
+  "GROUPS": "GROUPS",
+  "OBJECTIVES": "GOALS",
+  "LANGUAGE": "Language",
+  "SETTINGS": "Settings",
+  "login": {
+    "title": "EchoParrot Login",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Login",
+    "loading": "Logging in...",
+    "error": "Login failed"
+  },
+  "contact": {
+    "name": "Name",
+    "phone": "Phone",
+    "group": "Group",
+    "details": "Contact Details",
+    "list": "Contact List",
+    "noContacts": "No contacts saved",
+    "nameRequired": "Name is required",
+    "ungrouped": "Ungrouped",
+    "selectAtLeastOne": "Please select at least one contact",
+    "noContactSelected": "No contact selected",
+    "errorAddingToGroup": "Error adding contacts to group",
+    "contactsAddedToGroup": "{count} contact(s) added to group",
+    "invalidNumber": "Invalid number for {country}"
+  },
+  "buttons": {
+    "createGroup": "+ Create group",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "add": "Add",
+    "send": "Send",
+    "logout": "Logout",
+    "back": "Back",
+    "edit": "Edit",
+    "remove": "Remove",
+    "create": "Create",
+    "addObjective": "Add objective",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode"
+  },
+  "group": {
+    "createTitle": "New group",
+    "namePlaceholder": "Group name",
+    "nameRequired": "Group name is required",
+    "confirmDelete": "Delete this group?",
+    "notFound": "Group not found",
+    "selectGroup": "Select group",
+    "contactsCount": "{count} contact(s) in this group",
+    "addContact": "Add contact",
+    "contactName": "Contact name",
+    "contactPhone": "Phone number",
+    "list": "Groups",
+    "addGroupToGoal": "Add group to goal",
+    "serverError": "Server did not return group ID",
+    "noGroupSelected": "No group selected"
+  },
+  "dialer": {
+    "title": "EchoParrot Dialer",
+    "placeholder": "Dial a number",
+    "call": "Call",
+    "clear": "Clear"
+  },
+  "notifications": {
+    "success": "Operation successful",
+    "error": "Error",
+    "languageChanged": "Language changed",
+    "groupCreated": "Group created and {count} contact(s) added",
+    "groupAddedToGoal": "Group added to goal"
+  },
+  "exceptions": {
+    "websites": "Website list",
+    "domainPlaceholder": "domain name",
+    "domainRequired": "Please enter a domain name",
+    "alreadyExists": "This URL is already in the list",
+    "noWebsites": "No URLs in the list"
+  },
+  "options": {
+    "features": "Features",
+    "click2call": "Global Click to Call",
+    "click2callDesc": "Enable click to call on all detected phone numbers",
+    "numberOverlay": "Number Overlay",
+    "numberOverlayDesc": "Displays an overlay on detected phone numbers",
+    "powerDialer": "PowerDialer",
+    "powerDialerDesc": "Enables PowerDialer mode for quick dialing",
+    "numberFormatting": "Number formatting",
+    "enableFormatting": "Enable country formatting",
+    "selectCountry": "Select country",
+    "searchCountry": "Search country...",
+    "selected": "Selected",
+    "enabled": "Enabled"
+  },
+  "objectives": {
+    "title": "Objectives",
+    "select": "Select objective",
+    "loading": "Loading...",
+    "add": "Add objective",
+    "idPlaceholder": "Objective ID",
+    "namePlaceholder": "Objective name",
+    "requiredFields": "Please fill all fields",
+    "addObjective": "Add Objective",
+    "currentObjectives": "Current objectives",
+    "noObjectives": "No objectives available",
+    "pushToGoal": "Push to goal",
+    "pushToGroup": "Push to group",
+    "addContactToGoal": "Add to goal",
+    "addToExistingGroup": "Add to existing group",
+    "goToEchoParrot": "Go to EchoParrot",
+    "selectGoal": "Select a goal",
+    "goalNotFound": "Goal not found",
+    "errorPushingToGoal": "Error pushing contacts to goal",
+    "noGoalSelected": "Please select a goal"
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "toggle": "Toggle theme",
+    "current": "Current theme"
+  },
+  "powerDialer": {
+    "title": "Power Dialer",
+    "selectGoal": "Select a goal",
+    "selectGroup": "Select a group",
+    "callList": "Call list"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Invalid email",
+    "invalidPhone": "Invalid phone number"
+  },
+  "status": {
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "saved": "Saved successfully",
+    "failed": "Operation failed",
+    "deleted": "Deleted successfully"
+  }
+}

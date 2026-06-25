@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "EchoParrot",
+  "version": "1.0.0",
+  "description": "Extension pour gérer les contacts téléphoniques",
+  "action": {
+    "default_title": "EchoParrot",
+    "default_popup": "index.html"
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "cookies",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://*/*",
+    "https://echoparrot.com/*",
+    "http://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://contacts.google.com/*",
+        "<all_urls>"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "index.html",
+        "popup.js",
+        "content.css",
+        "icons/*",
+        "favicon.ico",
+        "assets/favicon.ico",
+        "logo.png",
+        "assets/logo.png"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "echoparrot@echoparrot.com",
+      "strict_min_version": "109.0"
+    }
+  }
+}

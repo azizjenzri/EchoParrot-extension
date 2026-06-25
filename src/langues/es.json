@@ -1,0 +1,142 @@
+{
+  "CONTACTS": "CONTACTOS",
+  "OPTIONS": "OPCIONES",
+  "EXCEPTIONS": "EXCEPCIONES",
+  "GROUPS": "GRUPOS",
+  "OBJECTIVES": "OBJETIVOS",
+  "LANGUAGE": "Idioma",
+  "SETTINGS": "Configuración",
+  "login": {
+    "title": "Inicio de sesión EchoParrot",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "loading": "Iniciando sesión...",
+    "error": "Error al iniciar sesión"
+  },
+  "contact": {
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "group": "Grupo",
+    "details": "Detalles del contacto",
+    "list": "Lista de contactos",
+    "noContacts": "No hay contactos guardados",
+    "nameRequired": "El nombre es obligatorio",
+    "ungrouped": "Sin grupo",
+    "selectAtLeastOne": "Por favor, seleccione al menos un contacto",
+    "noContactSelected": "No se seleccionó ningún contacto",
+    "errorAddingToGroup": "Error al agregar contactos al grupo",
+    "contactsAddedToGroup": "{count} contacto(s) agregado(s) al grupo",
+    "invalidNumber": "Número inválido para {country}"
+  },
+  "buttons": {
+    "createGroup": "+ Crear grupo",
+    "selectAll": "Seleccionar todos",
+    "deselectAll": "Deseleccionar todos",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "add": "Añadir",
+    "send": "Enviar",
+    "logout": "Cerrar sesión",
+    "back": "Atrás",
+    "edit": "Editar",
+    "remove": "Eliminar",
+    "create": "Crear",
+    "addObjective": "Añadir objetivo",
+    "lightMode": "Cambiar a modo claro",
+    "darkMode": "Cambiar a modo oscuro"
+  },
+  "group": {
+    "createTitle": "Nuevo grupo",
+    "namePlaceholder": "Nombre del grupo",
+    "nameRequired": "El nombre del grupo es obligatorio",
+    "confirmDelete": "¿Eliminar este grupo?",
+    "notFound": "Grupo no encontrado",
+    "selectGroup": "Seleccionar grupo",
+    "contactsCount": "{count} contacto(s) en este grupo",
+    "addContact": "Añadir contacto",
+    "contactName": "Nombre del contacto",
+    "contactPhone": "Número de teléfono",
+    "list": "Grupos",
+    "addGroupToGoal": "Agregar grupo al objetivo",
+    "serverError": "El servidor no devolvió el ID del grupo",
+    "noGroupSelected": "No se seleccionó ningún grupo"
+  },
+  "dialer": {
+    "title": "Marcador EchoParrot",
+    "placeholder": "Marcar un número",
+    "call": "Llamar",
+    "clear": "Limpiar"
+  },
+  "notifications": {
+    "success": "Operación exitosa",
+    "error": "Error",
+    "languageChanged": "Idioma cambiado",
+    "groupCreated": "Grupo creado y {count} contacto(s) agregado(s)",
+    "groupAddedToGoal": "Grupo agregado al objetivo"
+  },
+  "exceptions": {
+    "websites": "Lista de sitios web",
+    "domainPlaceholder": "nombre de dominio",
+    "domainRequired": "Por favor ingrese un nombre de dominio",
+    "alreadyExists": "Esta URL ya está en la lista",
+    "noWebsites": "No hay URLs en la lista"
+  },
+  "options": {
+    "features": "Funciones",
+    "click2call": "Click to Call global",
+    "click2callDesc": "Habilita click to call en todos los números de teléfono detectados",
+    "numberOverlay": "Superposición de números",
+    "numberOverlayDesc": "Muestra una superposición en los números de teléfono detectados",
+    "powerDialer": "PowerDialer",
+    "powerDialerDesc": "Habilita el modo PowerDialer para marcar rápidamente",
+    "numberFormatting": "Formateo de números",
+    "enableFormatting": "Habilitar formateo por país",
+    "selectCountry": "Seleccionar país",
+    "searchCountry": "Buscar país...",
+    "selected": "Seleccionado",
+    "enabled": "Activado"
+  },
+  "objectives": {
+    "title": "Objetivos",
+    "select": "Seleccionar objetivo",
+    "loading": "Cargando...",
+    "add": "Añadir objetivo",
+    "idPlaceholder": "ID del objetivo",
+    "namePlaceholder": "Nombre del objetivo",
+    "requiredFields": "Por favor complete todos los campos",
+    "addObjective": "Añadir objetivo",
+    "currentObjectives": "Objetivos actuales",
+    "noObjectives": "No hay objetivos disponibles",
+    "pushToGoal": "Enviar al objetivo",
+    "pushToGroup": "Enviar al grupo",
+    "addContactToGoal": "Añadir al objetivo",
+    "addToExistingGroup": "Añadir a grupo existente",
+    "goToEchoParrot": "Ir a EchoParrot",
+    "selectGoal": "Seleccionar un objetivo",
+    "goalNotFound": "Objetivo no encontrado",
+    "errorPushingToGoal": "Error al enviar contactos al objetivo",
+    "noGoalSelected": "Por favor, seleccione un objetivo"
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "toggle": "Cambiar tema"
+  },
+  "powerDialer": {
+    "title": "Power Dialer",
+    "contactList": "Lista de contactos",
+    "selectAll": "Seleccionar todo",
+    "deselectAll": "Deseleccionar todo",
+    "callSelected": "Llamar seleccionados",
+    "addToGoal": "Añadir al objetivo"
+  },
+  "status": {
+    "loading": "Cargando...",
+    "saving": "Guardando...",
+    "saved": "Guardado exitosamente",
+    "failed": "Operación fallida",
+    "deleted": "Eliminado exitosamente"
+  }
+}

@@ -1,0 +1,216 @@
+.echoparrot-btn-wrapper {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+  pointer-events: all !important;
+}
+
+.echoparrot-btn {
+  cursor: pointer;
+  padding: 6px 12px;
+  background-color: rgba(40, 40, 40, 0.9);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.echoparrot-btn:hover {
+  background-color: rgba(60, 60, 60, 0.95);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.echoparrot-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.echoparrot-phone-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  transition: transform 0.2s;
+}
+
+.echoparrot-btn:hover .echoparrot-phone-icon {
+  transform: scale(1.1);
+}
+
+.echoparrot-phone-number {
+  font-family: monospace;
+  font-weight: 500;
+}
+
+.echoparrot-overlay {
+  position: relative;
+  z-index: 100;
+}
+
+.echoparrot-overlay::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background: rgba(66, 165, 245, 0.2);
+  border-radius: 6px;
+  border: #42a5f5;
+  z-index: -1;
+}
+
+/* Style pour le PowerDialer (inchangé) */
+#echoparrot-power-dialer .dialer-btn:hover {
+  background: #e0e0e0 !important;
+}
+
+#echoparrot-power-dialer #dialer-call:hover {
+  background: #388E3C !important;
+}
+
+#echoparrot-power-dialer #dialer-clear:hover {
+  background: #D32F2F !important;
+}
+
+/* Animation pour le PowerDialer (inchangé) */
+#dialer-number-display {
+  transition: all 0.3s ease;
+}
+
+#dialer-call {
+  transition: all 0.3s ease;
+}
+
+.dialer-btn {
+  transition: all 0.2s ease;
+}
+
+/* Animation quand le numéro est invalide (inchangé) */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.invalid-number {
+  animation: shake 0.5s;
+  color: #ff5252 !important;
+}
+
+/* Style pour la case cochée */
+.echoparrot-checkbox:checked + .echoparrot-btn {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+
+/* Style de base pour le tooltip "Appeler" */
+.echoparrot-btn {
+  position: relative;
+  display: inline-flex;
+}
+
+.echoparrot-btn:hover::after {
+  padding: 4px 8px;
+  font-size: 11px;
+  min-width: 50px;
+  content: "Appeler";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%); 
+  margin-left: 12px;
+  background: rgba(40, 40, 40, 0.95);
+  color: white;
+   
+  border-radius: 6px;
+  
+  font-weight: 500;
+  line-height: 1.3; 
+  white-space: nowrap;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  animation: tooltipFadeIn 0.2s ease-out;
+  pointer-events: none;
+  display: flex;
+  align-items: center; 
+  justify-content: center; 
+}
+
+/* Flèche ajustée */
+.echoparrot-btn:hover::before {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 6px;
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent transparent rgba(40, 40, 40, 0.95);
+  z-index: 1001;
+}
+
+/* Animation d'apparition */
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+/* Version avec overlay désactivé */
+.echoparrot-btn:not(.echoparrot-overlay):hover::after {
+  padding: 4px 8px;
+  font-size: 11px;
+  min-width: 50px;
+}
+
+
+.echoparrot-btn:not(.echoparrot-overlay):hover::after {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin-left: 0;
+}
+
+.echoparrot-btn:not(.echoparrot-overlay):hover::before {
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-left: 0;
+  margin-top: 2px;
+  border-color: rgba(40, 40, 40, 0.95) transparent transparent transparent;
+}
+
+#dialer-number-input:focus {
+  outline: 2px solid #4CAF50;
+  box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+}
+
+.dialer-btn:hover {
+  background: #4a4a4a !important;
+  transform: translateY(-2px) !important;
+}
+
+#dialer-call:hover {
+  background: #43a047 !important;
+  transform: translateY(-2px) !important;
+}
+
+#dialer-clear:hover {
+  background: #e53935 !important;
+  transform: translateY(-2px) !important;
+}
