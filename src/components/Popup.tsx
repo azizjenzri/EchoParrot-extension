@@ -55,6 +55,19 @@ export const Popup = () => {
   const [groups, setGroups] = useState<Group[]>([]);
   const [currentContact, setCurrentContact] = useState<Contact | null>(null);
   const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
+
+  // Badge sur l'icône de l'extension — mis à jour à chaque sélection
+  useEffect(() => {
+    try {
+      if (selectedContacts.length > 0) {
+        chrome.action.setBadgeText({ text: String(selectedContacts.length) });
+        chrome.action.setBadgeBackgroundColor({ color: '#23968c' });
+      } else {
+        chrome.action.setBadgeText({ text: '' });
+      }
+    } catch { /* ignore si l'API n'est pas disponible */ }
+  }, [selectedContacts]);
+
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [editedContactName, setEditedContactName] = useState('');
   const [editedContactPhone, setEditedContactPhone] = useState('');
@@ -97,6 +110,11 @@ export const Popup = () => {
   const [, setLoadingGoals] = useState(false);
   const [pushingContactIds, setPushingContactIds] = useState<string[]>([]);
   const [expandedNoteId, setExpandedNoteId] = useState<string | null>(null);
+  const [countryFilter, setCountryFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'called' | 'failed' | 'skipped' | 'pending'>('ALL');
+  const [sortBy, setSortBy] = useState<'date' | 'name' | 'status'>('date');
+  const [isCompact, setIsCompact] = useState(false);
   const [showAddObjectiveForm, setShowAddObjectiveForm] = useState(false);
   const [newObjectiveId, setNewObjectiveId] = useState('');
   const [newObjectiveName, setNewObjectiveName] = useState('');
@@ -1045,6 +1063,19 @@ export const Popup = () => {
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
+  // Retourne le code pays ISO du numéro de téléphone (ex: 'FR', 'TN', 'US')
+  const getPhoneCountryCode = (phone: string): string => {
+    try {
+      const defaultCountry = selectedCountry?.code as any | undefined;
+      const phoneNumber = defaultCountry
+        ? parsePhoneNumberFromString(phone, defaultCountry)
+        : parsePhoneNumberFromString(phone);
+      return phoneNumber?.country || '';
+    } catch {
+      return '';
+    }
+  };
+
   // Fonctions de formatage des numéros
   const formatPhoneNumber = (phone: string) => {
     // Attempt to format using selected country when available, otherwise try parsing without default
@@ -1295,6 +1326,18 @@ const SettingsMenu = ({
                   borderRadius: 20, fontSize: 12, fontWeight: 600,
                   padding: '1px 10px', lineHeight: '20px'
                 }}>{contacts.length}</span>
+                {/* Compact mode toggle */}
+                <button
+                  onClick={() => setIsCompact(p => !p)}
+                  title={isCompact ? 'Vue normale' : 'Vue compacte'}
+                  style={{
+                    background: isCompact ? 'rgba(35,150,140,0.2)' : 'var(--dark-card)',
+                    border: `1.5px solid ${isCompact ? 'var(--dark-primary)' : 'var(--dark-border)'}`,
+                    borderRadius: 6, padding: '3px 8px', cursor: 'pointer',
+                    color: 'var(--dark-text)', fontSize: 14, lineHeight: 1,
+                    transition: 'all 0.15s'
+                  }}
+                >{isCompact ? '▤' : '▦'}</button>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button onClick={toggleSelectAllContacts} className="button button-light-blue"
@@ -1318,9 +1361,181 @@ const SettingsMenu = ({
               </div>
             </div>
 
+            {/* ── Search & Sort bar ── */}
+            {contacts.length > 0 && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                {/* Search input */}
+                <div style={{ position: 'relative', flex: 1, minWidth: 140 }}>
+                  <span style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 14, pointerEvents: 'none', color: 'var(--dark-placeholder)' }}>🔍</span>
+                  <input
+                    type="text"
+                    placeholder="Rechercher nom ou numéro…"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    style={{
+                      width: '100%', boxSizing: 'border-box',
+                      paddingLeft: 30, paddingRight: searchQuery ? 28 : 10,
+                      paddingTop: 6, paddingBottom: 6,
+                      background: 'var(--dark-card)', border: '1.5px solid var(--dark-border)',
+                      borderRadius: 8, color: 'var(--dark-text)', fontSize: 12, outline: 'none',
+                    }}
+                  />
+                  {searchQuery && (
+                    <button onClick={() => setSearchQuery('')} style={{
+                      position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
+                      background: 'none', border: 'none', cursor: 'pointer', color: 'var(--dark-placeholder)', fontSize: 14, lineHeight: 1, padding: 0
+                    }}>✕</button>
+                  )}
+                </div>
+
+                {/* Status filter */}
+                <select
+                  value={statusFilter}
+                  onChange={e => setStatusFilter(e.target.value as any)}
+                  style={{
+                    padding: '6px 8px', borderRadius: 8, fontSize: 12, fontWeight: 600,
+                    background: 'var(--dark-card)', border: '1.5px solid var(--dark-border)',
+                    color: 'var(--dark-text)', cursor: 'pointer', outline: 'none'
+                  }}
+                >
+                  <option value="ALL">Tous statuts</option>
+                  <option value="pending">⬜ Non appelé</option>
+                  <option value="called">✅ Appelé</option>
+                  <option value="failed">❌ Échoué</option>
+                  <option value="skipped">⏭️ Ignoré</option>
+                </select>
+
+                {/* Sort */}
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value as any)}
+                  style={{
+                    padding: '6px 8px', borderRadius: 8, fontSize: 12, fontWeight: 600,
+                    background: 'var(--dark-card)', border: '1.5px solid var(--dark-border)',
+                    color: 'var(--dark-text)', cursor: 'pointer', outline: 'none'
+                  }}
+                >
+                  <option value="date">📅 Date</option>
+                  <option value="name">🔤 Nom</option>
+                  <option value="status">🎯 Statut</option>
+                </select>
+              </div>
+            )}
+
+            {/* ── Country filter bar ── */}
+            {contacts.length > 0 && (() => {
+              const countryCounts: Record<string, number> = {};
+              contacts.forEach(c => {
+                const cc = getPhoneCountryCode(c.phone);
+                const key = cc || '__none__';
+                countryCounts[key] = (countryCounts[key] || 0) + 1;
+              });
+              const hasMultiple = Object.keys(countryCounts).length > 1;
+              if (!hasMultiple) return null;
+              const countryNames = new Intl.DisplayNames([currentLanguage], { type: 'region' });
+              return (
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+                  {/* All */}
+                  <button
+                    onClick={() => setCountryFilter('ALL')}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 5,
+                      padding: '4px 10px', borderRadius: 20, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                      border: `1.5px solid ${countryFilter === 'ALL' ? 'var(--dark-primary)' : 'var(--dark-border)'}`,
+                      background: countryFilter === 'ALL' ? 'rgba(35,150,140,0.18)' : 'var(--dark-card)',
+                      color: 'var(--dark-text)', transition: 'all 0.15s'
+                    }}
+                  >
+                    🌍 Tous ({contacts.length})
+                  </button>
+                  {/* One button per country */}
+                  {Object.entries(countryCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([cc, count]) => {
+                      const isNone = cc === '__none__';
+                      const active = countryFilter === cc;
+                      return (
+                        <button
+                          key={cc}
+                          onClick={() => setCountryFilter(cc)}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 5,
+                            padding: '4px 10px', borderRadius: 20, cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                            border: `1.5px solid ${active ? 'var(--dark-primary)' : 'var(--dark-border)'}`,
+                            background: active ? 'rgba(35,150,140,0.18)' : 'var(--dark-card)',
+                            color: 'var(--dark-text)', transition: 'all 0.15s'
+                          }}
+                        >
+                          {isNone ? '🏳️' : (
+                            <img
+                              src={`https://flagcdn.com/w20/${cc.toLowerCase()}.png`}
+                              width="16" alt={cc}
+                              style={{ borderRadius: 2, display: 'block' }}
+                            />
+                          )}
+                          {isNone ? `Sans pays (${count})` : `${countryNames.of(cc) || cc} (${count})`}
+                        </button>
+                      );
+                    })}
+                </div>
+              );
+            })()}
+
             {/* ── Contact cards ── */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {contacts.length > 0 ? contacts.map(contact => {
+              {(() => {
+                if (contacts.length === 0) return (
+                  <div style={{
+                    padding: '40px 20px', textAlign: 'center',
+                    color: 'var(--dark-placeholder)', fontSize: 14,
+                    border: '1px dashed var(--dark-border)', borderRadius: 10
+                  }}>
+                    📋 {i18n.contact.noContacts()}
+                  </div>
+                );
+                const q = searchQuery.trim().toLowerCase();
+                const statusOrder: Record<string, number> = { called: 0, failed: 1, skipped: 2, pending: 3 };
+                const filtered = contacts
+                  .filter(contact => {
+                    if (countryFilter !== 'ALL') {
+                      const cc = getPhoneCountryCode(contact.phone) || '__none__';
+                      if (cc !== countryFilter) return false;
+                    }
+                    if (statusFilter !== 'ALL') {
+                      const s = contact.lastCallStatus || 'pending';
+                      if (s !== statusFilter) return false;
+                    }
+                    if (q) {
+                      const name = (contact.name || '').toLowerCase();
+                      const phone = (contact.phone || '').replace(/\s/g, '');
+                      if (!name.includes(q) && !phone.includes(q.replace(/\s/g, ''))) return false;
+                    }
+                    return true;
+                  })
+                  .sort((a, b) => {
+                    if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
+                    if (sortBy === 'status') {
+                      const sa = statusOrder[a.lastCallStatus || 'pending'] ?? 3;
+                      const sb = statusOrder[b.lastCallStatus || 'pending'] ?? 3;
+                      return sa - sb;
+                    }
+                    return (b.timestamp || '').localeCompare(a.timestamp || '');
+                  });
+                if (filtered.length === 0) return (
+                  <div style={{
+                    padding: '30px 20px', textAlign: 'center',
+                    color: 'var(--dark-placeholder)', fontSize: 13,
+                    border: '1px dashed var(--dark-border)', borderRadius: 10
+                  }}>
+                    🔍 Aucun contact ne correspond à votre recherche.
+                    <br />
+                    <button onClick={() => { setSearchQuery(''); setStatusFilter('ALL'); setCountryFilter('ALL'); }}
+                      style={{ marginTop: 10, background: 'none', border: '1px solid var(--dark-border)', borderRadius: 6, padding: '4px 12px', cursor: 'pointer', color: 'var(--dark-text)', fontSize: 12 }}>
+                      Réinitialiser les filtres
+                    </button>
+                  </div>
+                );
+                return filtered.map(contact => {
                 const displayName = sanitizeContactName(contact.name, contact.phone) || 'Inconnu';
                 const initial = displayName.charAt(0).toUpperCase();
                 const isSelected = selectedContacts.includes(contact.id);
@@ -1337,12 +1552,12 @@ const SettingsMenu = ({
 
                 return (
                   <div key={contact.id} style={{
-                    display: 'flex', alignItems: 'flex-start', gap: 10,
-                    padding: '10px 12px',
+                    display: 'flex', alignItems: isCompact ? 'center' : 'flex-start', gap: isCompact ? 7 : 10,
+                    padding: isCompact ? '5px 10px' : '10px 12px',
                     background: isSelected ? 'rgba(35,150,140,0.08)' : 'var(--dark-card)',
                     border: `1px solid ${isSelected ? 'var(--dark-primary)' : 'var(--dark-border)'}`,
                     borderLeft: `3px solid ${statusColor || 'var(--dark-border)'}`,
-                    borderRadius: 10,
+                    borderRadius: isCompact ? 7 : 10,
                     transition: 'all 0.18s ease',
                   }}>
                     {/* Checkbox */}
@@ -1352,11 +1567,11 @@ const SettingsMenu = ({
                       onChange={(e) => setSelectedContacts(prev =>
                         e.target.checked ? [...prev, contact.id] : prev.filter(id => id !== contact.id)
                       )}
-                      style={{ marginTop: 3, accentColor: 'var(--dark-primary)', flexShrink: 0, width: 15, height: 15 }}
+                      style={{ marginTop: isCompact ? 0 : 3, accentColor: 'var(--dark-primary)', flexShrink: 0, width: 13, height: 13 }}
                     />
 
-                    {/* Avatar */}
-                    {!isEditing && (
+                    {/* Avatar — hidden in compact mode */}
+                    {!isEditing && !isCompact && (
                       <div style={{
                         width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
                         background: statusColor ? statusBg : 'rgba(35,150,140,0.18)',
@@ -1390,21 +1605,29 @@ const SettingsMenu = ({
                         </div>
                       ) : (
                         <div onClick={() => { setEditingContactId(contact.id); setEditedContactName(contact.name); setEditedContactPhone(contact.phone); }}
-                          style={{ cursor: 'pointer' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginBottom: 2 }}>
-                            <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--dark-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 260 }}>
+                          style={{ cursor: 'pointer', display: isCompact ? 'flex' : 'block', alignItems: 'center', gap: isCompact ? 10 : 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginBottom: isCompact ? 0 : 2 }}>
+                            <span style={{ fontWeight: 600, fontSize: isCompact ? 12 : 14, color: 'var(--dark-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: isCompact ? 140 : 260 }}>
                               {displayName}
                             </span>
                             {statusLabel && (
                               <span style={{
-                                fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
+                                fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 20,
                                 background: statusBg, color: statusColor,
                                 textTransform: 'uppercase', letterSpacing: '0.5px', flexShrink: 0
                               }}>{statusLabel}</span>
                             )}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontSize: 12, color: 'var(--dark-placeholder)', fontFamily: 'monospace', letterSpacing: '0.3px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            {(() => { const cc = getPhoneCountryCode(contact.phone); return cc ? (
+                              <img
+                                src={`https://flagcdn.com/w20/${cc.toLowerCase()}.png`}
+                                width={isCompact ? 14 : 20}
+                                alt={cc}
+                                style={{ borderRadius: 2, flexShrink: 0, display: 'block' }}
+                              />
+                            ) : null; })()}
+                            <span style={{ fontSize: isCompact ? 11 : 12, color: 'var(--dark-placeholder)', fontFamily: 'monospace', letterSpacing: '0.3px' }}>
                               {formatPhoneNumber(contact.phone)}
                             </span>
                             {contact.notes && (
@@ -1434,34 +1657,27 @@ const SettingsMenu = ({
 
                     {/* Action buttons (right side) */}
                     {!isEditing && (
-                      <div style={{ display: 'flex', gap: 5, flexShrink: 0, alignSelf: 'center' }}>
+                      <div style={{ display: 'flex', gap: isCompact ? 3 : 5, flexShrink: 0, alignSelf: 'center' }}>
                         <button
                           onClick={() => { setEditingContactId(contact.id); setEditedContactName(contact.name); setEditedContactPhone(contact.phone); }}
                           title="Modifier"
                           style={{
                             background: 'rgba(35,150,140,0.15)', border: '1px solid rgba(35,150,140,0.3)',
-                            borderRadius: 6, padding: '4px 8px', cursor: 'pointer', fontSize: 13, color: 'var(--dark-primary)'
+                            borderRadius: 6, padding: isCompact ? '2px 5px' : '4px 8px', cursor: 'pointer', fontSize: isCompact ? 11 : 13, color: 'var(--dark-primary)'
                           }}>✏️</button>
                         <button
                           onClick={() => handleDeleteContact(contact.id)}
                           title="Supprimer"
                           style={{
                             background: 'rgba(244,67,54,0.1)', border: '1px solid rgba(244,67,54,0.25)',
-                            borderRadius: 6, padding: '4px 8px', cursor: 'pointer', fontSize: 13, color: 'var(--dark-danger)'
+                            borderRadius: 6, padding: isCompact ? '2px 5px' : '4px 8px', cursor: 'pointer', fontSize: isCompact ? 11 : 13, color: 'var(--dark-danger)'
                           }}>🗑️</button>
                       </div>
                     )}
                   </div>
                 );
-              }) : (
-                <div style={{
-                  padding: '40px 20px', textAlign: 'center',
-                  color: 'var(--dark-placeholder)', fontSize: 14,
-                  border: '1px dashed var(--dark-border)', borderRadius: 10
-                }}>
-                  📋 {i18n.contact.noContacts()}
-                </div>
-              )}
+              });
+              })()}
             </div>
 
             {contacts.length > 0 && (

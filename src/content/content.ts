@@ -202,7 +202,8 @@ const renderCallQueuePanel = async (animateDirection: 'next' | 'prev' | null = n
             <div style="margin-top:10px; border-top:1px solid #333; padding-top:8px;">
                 <div style="font-size:10px; color:#6b7280; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Up next</div>
                 ${upcomingItems.map((item, i) => `
-                <div class="ep-upcoming-item" style="display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:5px; margin-bottom:3px; background:#1a1a1a; cursor:default; transition:background 0.15s;">
+                <div class="ep-upcoming-item ep-draggable" draggable="true" data-queue-phone="${escapeQueueText(item.phone)}" style="display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:5px; margin-bottom:3px; background:#1a1a1a; cursor:grab; transition:background 0.15s, opacity 0.15s;">
+                    <span style="font-size:12px; color:#4b5563; flex-shrink:0; cursor:grab;">⠿</span>
                     <span style="font-size:10px; color:#6b7280; flex-shrink:0;">${i + 2}</span>
                     <span style="font-size:11px; color:#d1d5db; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeQueueText(item.name)}</span>
                     <span style="font-size:10px; color:#6b7280; font-family:monospace; flex-shrink:0;">${escapeQueueText(item.phone.slice(-4))}</span>
@@ -223,6 +224,37 @@ const renderCallQueuePanel = async (animateDirection: 'next' | 'prev' | null = n
     if (current) {
         setDialerNumber(current.phone);
     }
+
+    // ── Drag & drop for upcoming queue items ──
+    let dragSrcPhone: string | null = null;
+    const draggables = panel.querySelectorAll<HTMLElement>('.ep-draggable');
+    draggables.forEach(el => {
+        el.addEventListener('dragstart', () => {
+            dragSrcPhone = el.dataset.queuePhone || null;
+            el.style.opacity = '0.4';
+        });
+        el.addEventListener('dragend', () => { el.style.opacity = '1'; });
+        el.addEventListener('dragover', e => { e.preventDefault(); el.style.background = '#2e2e2e'; });
+        el.addEventListener('dragleave', () => { el.style.background = '#1a1a1a'; });
+        el.addEventListener('drop', async e => {
+            e.preventDefault();
+            el.style.background = '#1a1a1a';
+            const targetPhone = el.dataset.queuePhone;
+            if (!dragSrcPhone || !targetPhone || dragSrcPhone === targetPhone) return;
+
+            const { queue, index } = await getCallQueueState();
+            const srcIdx = queue.findIndex(q => q.phone === dragSrcPhone);
+            const tgtIdx = queue.findIndex(q => q.phone === targetPhone);
+            if (srcIdx === -1 || tgtIdx === -1) return;
+
+            // Move src before/after target
+            const reordered = [...queue];
+            const [moved] = reordered.splice(srcIdx, 1);
+            reordered.splice(tgtIdx, 0, moved);
+            await saveCallQueueState(reordered, index);
+            await renderCallQueuePanel();
+        });
+    });
 };
 
 const updateCallQueueItem = async (status?: CallQueueStatus, moveNext = false) => {
@@ -1165,8 +1197,43 @@ const extractNameByCRM = (element: Element, crm: SupportedCRM | 'unknown'): stri
     }
 };
 
+// Valide qu'un numéro est réel via libphonenumber-js
+// On rejette uniquement si on est certain que le numéro est invalide :
+// - avec pays configuré et libphonenumber dit invalide → false
+// - avec + international et libphonenumber dit invalide → false
+// - sans pays et sans +, on accepte (on ne peut pas déterminer la validité)
+const isRealPhoneNumber = async (phone: string): Promise<boolean> => {
+    try {
+        const { defaultCountry } = await chrome.storage.local.get(['defaultCountry']);
+        const { parsePhoneNumberFromString } = await import('libphonenumber-js');
+
+        if (defaultCountry) {
+            const parsed = parsePhoneNumberFromString(phone, defaultCountry);
+            if (parsed) return parsed.isValid();
+            // libphonenumber couldn't parse even with country → still accept
+            return true;
+        }
+
+        // No default country: only validate if number starts with +
+        const cleaned = phone.replace(/[^\d+]/g, '');
+        if (cleaned.startsWith('+')) {
+            const parsed = parsePhoneNumberFromString(phone);
+            if (parsed) return parsed.isValid();
+        }
+
+        // No country context at all → accept the number
+        return true;
+    } catch {
+        return true; // en cas d'erreur, on accepte plutôt que de bloquer
+    }
+};
+
 // Crée un bouton de téléphone EchoParrot
 const createPhoneButton = async (container: Element, phone: string, name: string) => {
+    // Valider que le numéro est réel avant de créer le bouton
+    const valid = await isRealPhoneNumber(phone);
+    if (!valid) return;
+
     // Échapper les caractères spéciaux dans l'ID
     const cleanedPhone = phone.replace(/[\s\-()]/g, '');
     const escapedPhone = cleanedPhone.replace(/[+]/g, '\\$&');
