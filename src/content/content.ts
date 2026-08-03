@@ -1,4 +1,7 @@
 import './content.css';
+import { extractMetadata } from './youtube/metadata';
+import { fetchTranscript, fetchTranscriptInLanguage } from './youtube/transcript';
+import type { VideoMetadata, TranscriptLine } from '../types/youtube.types';
 
 const MAX_RETRIES = 10;
 const RETRY_DELAY = 1000;
@@ -1282,7 +1285,7 @@ const createPhoneButton = async (container: Element, phone: string, name: string
     
     btnWrapper.innerHTML = `
         <input type="checkbox" id="${checkboxId}" class="echoparrot-checkbox" 
-               data-phone="${cleanedPhone}" data-name="${cleanedName.replace(/"/g, '&quot;')}">
+               data-phone="${cleanedPhone}" data-name="${escapeQueueText(cleanedName)}">
         <label for="${checkboxId}" class="echoparrot-btn" data-phone="${cleanedPhone}">
             <span class="echoparrot-btn-content">
                 <img src="${chrome.runtime.getURL('assets/favicon.ico')}" class="echoparrot-phone-icon" alt="EchoParrot">
@@ -2465,14 +2468,20 @@ function updateDialerObjectives(objectives: {id: string, name: string}[]) {
   const select = dialer.querySelector('#dialer-objective') as HTMLSelectElement;
   if (select) {
     const currentValue = select.value;
-    select.innerHTML = `
-      <option value="">Objectif</option>
-      ${objectives.map(obj => `
-        <option value="${obj.id}" ${obj.id === currentValue ? 'selected' : ''}>
-          ${obj.name}
-        </option>
-      `).join('')}
-    `;
+    select.innerHTML = '';
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Objectif';
+    select.appendChild(placeholder);
+
+    for (const obj of objectives) {
+      const option = document.createElement('option');
+      option.value = obj.id;
+      option.textContent = obj.name;
+      if (obj.id === currentValue) option.selected = true;
+      select.appendChild(option);
+    }
   }
 }
 
@@ -4582,6 +4591,34 @@ const openMultiPageScrapeSelector = (baseUrl: string): Promise<{ mode: 'sitemap'
     });
 };
 
+// --- YouTube extraction (ported from ep-plugin-ytb) ---
+const YOUTUBE_EMPTY_METADATA: VideoMetadata = {
+    title: '', channel: '', views: '', duration: '', uploadDate: '', url: '', videoId: '',
+};
+const YOUTUBE_EMPTY_TRANSCRIPT: TranscriptLine[] = [];
+const YOUTUBE_EXTRACT_TIMEOUT_MS = 15000;
+
+function withYoutubeTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+        promise.then(
+            (value) => { clearTimeout(timer); resolve(value); },
+            (error) => { clearTimeout(timer); reject(error); }
+        );
+    });
+}
+
+// Runs a YouTube extractor and guarantees it resolves (never rejects, never hangs past
+// the timeout) so a YouTube DOM change or network hiccup can't hang the popup.
+async function safeYoutubeExtract<T>(label: string, run: () => Promise<T>, fallback: T): Promise<T> {
+    try {
+        return await withYoutubeTimeout(run(), YOUTUBE_EXTRACT_TIMEOUT_MS, label);
+    } catch (e) {
+        console.error(`EchoParrot YouTube extraction failed (${label}):`, e);
+        return fallback;
+    }
+}
+
 // Gestion des messages de l'extension
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
     if (request.action === 'updateObjectives' && request.objectives) {
@@ -4589,13 +4626,9 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
         updateDialerObjectives(request.objectives);
     }
 
-    if (request.action === 'forceUpdateBlacklistStatus' || request.action === 'forceBlacklistUpdate') {
+    if (request.action === 'forceBlacklistUpdate') {
         blacklistedDomains = request.domains;
         handleBlacklistUpdate(request.isBlacklisted);
-    }
-
-    if (request.action === 'updateSettings') {
-        toggleFeatures();
     }
 
     if (request.action === 'logCurrentCRM') {
@@ -4611,6 +4644,30 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
 
     if (request.action === 'scrapePageText') {
         sendResponse(scrapePageText(undefined, request.maxItems));
+        return true;
+    }
+
+    if (request.action === 'youtubeExtractAll') {
+        (async () => {
+            const [metadata, transcript] = await Promise.all([
+                safeYoutubeExtract('extractMetadata', extractMetadata, YOUTUBE_EMPTY_METADATA),
+                safeYoutubeExtract('fetchTranscript', fetchTranscript, YOUTUBE_EMPTY_TRANSCRIPT),
+            ]);
+            sendResponse({ data: { metadata, transcript } });
+        })();
+        return true;
+    }
+
+    if (request.action === 'youtubeFetchTranscriptLang') {
+        const lang = typeof request.lang === 'string' ? request.lang : '';
+        (async () => {
+            const transcript = await safeYoutubeExtract(
+                'fetchTranscriptInLanguage',
+                () => fetchTranscriptInLanguage(lang),
+                null
+            );
+            sendResponse({ transcript });
+        })();
         return true;
     }
 

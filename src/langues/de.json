@@ -6,6 +6,9 @@
   "OBJECTIVES": "ZIELE",
   "LANGUAGE": "Sprache",
   "SETTINGS": "Einstellungen",
+  "YOUTUBE": "YOUTUBE",
+  "SCRAPER": "SCRAPER",
+  "DIALER": "DIALER",
   "login": {
     "title": "EchoParrot Anmeldung",
     "email": "E-Mail",
@@ -63,12 +66,6 @@
     "serverError": "Server hat keine Gruppen-ID zurückgegeben",
     "noGroupSelected": "Keine Gruppe ausgewählt"
   },
-  "dialer": {
-    "title": "EchoParrot Wähler",
-    "placeholder": "Nummer wählen",
-    "call": "Anrufen",
-    "clear": "Löschen"
-  },
   "notifications": {
     "success": "Operation erfolgreich",
     "error": "Fehler",
@@ -119,24 +116,78 @@
     "errorPushingToGoal": "Fehler beim Senden von Kontakten zum Ziel",
     "noGoalSelected": "Bitte wählen Sie ein Ziel aus"
   },
-  "theme": {
-    "light": "Hell",
-    "dark": "Dunkel",
-    "toggle": "Thema wechseln"
+  "youtube": {
+    "noVideoTitle": "Kein Video erkannt",
+    "noVideoBody": "Öffne ein YouTube-Video,\num mit der Extraktion zu beginnen.",
+    "extract": "Videodaten extrahieren",
+    "extracting": "Inhalt wird extrahiert…",
+    "connectError": "Verbindung fehlgeschlagen. YouTube aktualisieren und erneut versuchen.",
+    "infoTab": "Info",
+    "transcriptTab": "Transkript",
+    "summaryTab": "Zusammenfassung",
+    "noSummary": "Nicht genug Transkriptinhalt zum Zusammenfassen.",
+    "metaTitle": "Titel",
+    "metaChannel": "Kanal",
+    "metaViews": "Aufrufe",
+    "metaDuration": "Dauer",
+    "metaUploaded": "Hochgeladen",
+    "transcriptLines": "{n} Zeilen",
+    "copyAll": "Alles kopieren",
+    "copied": "Kopiert",
+    "searchPlaceholder": "Suchen…",
+    "noTranscript": "Für dieses Video ist kein Transkript verfügbar.",
+    "noResults": "Keine Ergebnisse",
+    "translatingTranscript": "Transkript wird übersetzt…"
   },
-  "powerDialer": {
-    "title": "Power Dialer",
-    "contactList": "Kontaktliste",
-    "selectAll": "Alle auswählen",
-    "deselectAll": "Alle abwählen",
-    "callSelected": "Ausgewählte anrufen",
-    "addToGoal": "Zum Ziel hinzufügen"
+  "chooser": {
+    "title": "Was möchten Sie tun?",
+    "detected": "Erkannt",
+    "videoTitle": "Video extrahieren",
+    "videoDesc": "Transkript, Metadaten und Zusammenfassung eines YouTube-Videos extrahieren.",
+    "websiteTitle": "Website extrahieren",
+    "websiteDesc": "Eine Website durchsuchen und ihre Seiten als strukturierten Text extrahieren.",
+    "dialerTitle": "Wähler",
+    "dialerDesc": "Kontakte und Gruppen verwalten und Anrufe tätigen."
   },
-  "status": {
-    "loading": "Lädt...",
-    "saving": "Speichern...",
-    "saved": "Erfolgreich gespeichert",
-    "failed": "Operation fehlgeschlagen",
-    "deleted": "Erfolgreich gelöscht"
+  "scraper": {
+    "urlPlaceholder": "Website-URL",
+    "discover": "Entdecken",
+    "discovering": "Wird entdeckt…",
+    "scrapeSelected": "Auswahl extrahieren",
+    "scrapeAll": "Alles extrahieren",
+    "scraping": "Wird extrahiert…",
+    "exportZip": "Als .zip exportieren",
+    "sendToRag": "An RAG senden",
+    "sentToRag": "An RAG gesendet",
+    "viewText": "Text anzeigen",
+    "retry": "Erneut versuchen",
+    "noPages": "Noch keine Seiten gefunden",
+    "apiUnreachable": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "pagesDiscovered": "{n} Seiten gefunden",
+    "heroTitle": "Alle Seiten einer Website entdecken",
+    "heroSubtitle": "Geben Sie eine URL ein, durchsuchen Sie ihre internen Seiten per BFS und extrahieren Sie jede bei Bedarf als strukturierten Text.",
+    "discoveredPagesTitle": "Gefundene Seiten",
+    "allStatuses": "Alle Status",
+    "statusSuccess": "Erfolg",
+    "statusError": "Fehler",
+    "statusPending": "Ausstehend",
+    "statusCrawling": "Wird durchsucht",
+    "searchPlaceholder": "Gefundene URLs durchsuchen... (/ drücken)",
+    "startingCrawl": "Durchsuchen wird gestartet...",
+    "selectedCount": "{n} ausgewählt",
+    "showingRange": "{from}-{to} von {total} werden angezeigt",
+    "noMatchFilters": "Keine Seiten entsprechen Ihren Filtern",
+    "pageOf": "Seite {current} / {total}",
+    "justNow": "gerade eben",
+    "secondsAgo": "vor {n}s",
+    "minutesAgo": "vor {n}min",
+    "hoursAgo": "vor {n}h",
+    "copyUrl": "URL kopieren",
+    "openPage": "Seite öffnen",
+    "colStatus": "Status",
+    "colUrl": "URL",
+    "colDepth": "Tiefe",
+    "colLastCrawled": "Zuletzt durchsucht",
+    "colActions": "Aktionen"
   }
 }

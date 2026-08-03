@@ -1,4 +1,5 @@
-import { authService, ragService } from '../utils/api';
+import { ragService } from '../utils/api';
+import { scraperService } from './scraper/engine';
 import type { Contact, Group } from '../types/types';
 import { sanitizeContactName } from '../utils/sanitizeContact';
 
@@ -37,14 +38,8 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
       case 'getCurrentCRM':
         return await handleGetCurrentCRM();
 
-      case 'openPopupAndSaveContact':
-        return await handlePopupAndSaveContact(request.contact);
-
       case 'openPopupAndSaveMultipleContacts':
         return await handlePopupAndSaveMultipleContacts(request.contacts);
-
-      case 'login':
-        return await handleLogin(request.credentials);
 
       case 'startCall':
         return await handleStartCall(request.number, request.objective);
@@ -55,20 +50,41 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
       case 'fetchGoals':
         return await handleFetchGoals();
 
-      case 'saveGroup':
-        return await handleSaveGroup(request.group);
-
-      case 'getGroups':
-        return await handleGetGroups();
-
-      case 'assignToGroup':
-        return await handleAssignToGroup(request.contactId, request.groupId);
-
       case 'openEchoParrotUrl':
         return await handleOpenEchoParrotUrl(request.url);
 
-      case 'scrapeCurrentPage':
-        return await handleScrapeCurrentPage(request.selectors, request.maxItems);
+      case 'extractYoutubeData':
+        return await handleExtractYoutubeData();
+
+      case 'fetchYoutubeTranscriptLang':
+        return await handleFetchYoutubeTranscriptLang(request.lang);
+
+      case 'scraperStartDiscovery':
+        return await handleScraperStartDiscovery(request.payload);
+
+      case 'scraperGetDiscoveryJob':
+        return await handleScraperGetDiscoveryJob(request.jobId);
+
+      case 'scraperCancelDiscovery':
+        return await handleScraperCancelDiscovery(request.jobId);
+
+      case 'scraperStartScrape':
+        return await handleScraperStartScrape(request.payload);
+
+      case 'scraperGetScrapeJob':
+        return await handleScraperGetScrapeJob(request.jobId);
+
+      case 'scraperCancelScrape':
+        return await handleScraperCancelScrape(request.jobId);
+
+      case 'scraperRetryPage':
+        return await handleScraperRetryPage(request.jobId, request.pageId);
+
+      case 'scraperGetPageText':
+        return await handleScraperGetPageText(request.jobId, request.pageId);
+
+      case 'scraperDownloadExportZip':
+        return await handleScraperDownloadExportZip(request.jobId);
 
       case 'saveScrapedContentToRag':
         return await handleSaveScrapedContentToRag(request.payload);
@@ -78,24 +94,15 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
 
       case 'closePopupWindow':
         return await handleClosePopupWindow(request.windowId);
-        
-      
-      case 'updateSettings':
-        await chrome.storage.local.set({
-          isClick2CallEnabled: request.isClick2CallEnabled,
-          isNumberOverlayEnabled: request.isNumberOverlayEnabled,
-          isPowerDialerEnabled: request.isPowerDialerEnabled
-        });
-        return { success: true };
 
       default:
         return { success: false, error: 'Action non reconnue' };
     }
   };
 
-
-
-  handleRequest().then(sendResponse);
+  handleRequest()
+    .then(sendResponse)
+    .catch((err) => sendResponse({ success: false, error: err instanceof Error ? err.message : String(err) }));
   return true;
 });
 
@@ -145,50 +152,171 @@ async function resolveTargetTabId(): Promise<number | undefined> {
   return undefined;
 }
 
-async function sendScrapeMessage(tabId: number, maxItems: number) {
+async function sendYoutubeMessage(tabId: number, message: Record<string, unknown>) {
   return await new Promise<any>((resolve) => {
-    chrome.tabs.sendMessage(tabId, {
-      action: 'scrapePageText',
-      maxItems
-    }, (resp) => {
+    chrome.tabs.sendMessage(tabId, message, (resp) => {
       if (chrome.runtime.lastError) {
-        resolve({ success: false, error: chrome.runtime.lastError.message || 'Content script unavailable' });
+        resolve({ error: chrome.runtime.lastError.message || 'Content script unavailable' });
         return;
       }
-      resolve(resp || { success: false, error: 'No response from content script' });
+      resolve(resp || { error: 'No response from content script' });
     });
   });
 }
 
-async function handleScrapeCurrentPage(selectors?: unknown, maxItems?: unknown) {
+async function handleExtractYoutubeData() {
   try {
     const tabId = await resolveTargetTabId();
-
     if (typeof tabId !== 'number') {
-      return { success: false, error: 'No tab available for scraping' };
+      return { success: false, error: 'No tab available for YouTube extraction' };
     }
 
-    void selectors;
-    const parsedMaxItems = typeof maxItems === 'number' && Number.isFinite(maxItems)
-      ? Math.max(1, Math.min(1000, Math.floor(maxItems)))
-      : 200;
+    let result = await sendYoutubeMessage(tabId, { action: 'youtubeExtractAll' });
 
-    let result = await sendScrapeMessage(tabId, parsedMaxItems);
-
-    if (!result?.success) {
+    if (!result?.data) {
       try {
-        await chrome.scripting.executeScript({
-          target: { tabId },
-          files: ['content.js']
-        });
-
-        result = await sendScrapeMessage(tabId, parsedMaxItems);
+        await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+        result = await sendYoutubeMessage(tabId, { action: 'youtubeExtractAll' });
       } catch {
         // keep original result
       }
     }
 
-    return result;
+    if (!result?.data) {
+      return { success: false, error: result?.error || 'No response from content script' };
+    }
+
+    return { success: true, data: result.data };
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+async function handleFetchYoutubeTranscriptLang(lang: unknown) {
+  try {
+    const tabId = await resolveTargetTabId();
+    if (typeof tabId !== 'number') {
+      return { success: false, error: 'No tab available for YouTube extraction' };
+    }
+
+    const langStr = typeof lang === 'string' ? lang : '';
+    const result = await sendYoutubeMessage(tabId, { action: 'youtubeFetchTranscriptLang', lang: langStr });
+
+    if (result?.error) {
+      return { success: false, error: result.error };
+    }
+
+    return { success: true, transcript: result?.transcript ?? null };
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+async function handleScraperStartDiscovery(payload: unknown) {
+  const p = (payload || {}) as { url?: string; maxDepth?: number; maxPages?: number; respectRobotsTxt?: boolean; concurrency?: number };
+  if (!p.url || typeof p.url !== 'string') {
+    return { success: false, error: 'Missing url' };
+  }
+  const result = await scraperService.startDiscovery({
+    url: p.url,
+    maxDepth: p.maxDepth,
+    maxPages: p.maxPages,
+    respectRobotsTxt: p.respectRobotsTxt,
+    concurrency: p.concurrency,
+  });
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { jobId: string; job: unknown };
+  return { success: true, jobId: data.jobId, job: data.job };
+}
+
+async function handleScraperGetDiscoveryJob(jobId: unknown) {
+  if (typeof jobId !== 'string' || !jobId) return { success: false, error: 'Missing jobId' };
+  const result = await scraperService.getDiscoveryJob(jobId);
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { job: unknown };
+  return { success: true, job: data.job };
+}
+
+async function handleScraperCancelDiscovery(jobId: unknown) {
+  if (typeof jobId !== 'string' || !jobId) return { success: false, error: 'Missing jobId' };
+  const result = await scraperService.cancelDiscovery(jobId);
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { cancelled: boolean };
+  return { success: true, cancelled: data.cancelled };
+}
+
+async function handleScraperStartScrape(payload: unknown) {
+  const p = (payload || {}) as { discoveryJobId?: string; scrapeAll?: boolean; pageIds?: string[]; concurrency?: number };
+  if (!p.discoveryJobId || typeof p.discoveryJobId !== 'string') {
+    return { success: false, error: 'Missing discoveryJobId' };
+  }
+  const result = await scraperService.startScrape({
+    discoveryJobId: p.discoveryJobId,
+    scrapeAll: p.scrapeAll,
+    pageIds: p.pageIds,
+    concurrency: p.concurrency,
+  });
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { jobId: string; job: unknown };
+  return { success: true, jobId: data.jobId, job: data.job };
+}
+
+async function handleScraperGetScrapeJob(jobId: unknown) {
+  if (typeof jobId !== 'string' || !jobId) return { success: false, error: 'Missing jobId' };
+  const result = await scraperService.getScrapeJob(jobId);
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { job: unknown };
+  return { success: true, job: data.job };
+}
+
+async function handleScraperCancelScrape(jobId: unknown) {
+  if (typeof jobId !== 'string' || !jobId) return { success: false, error: 'Missing jobId' };
+  const result = await scraperService.cancelScrape(jobId);
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { cancelled: boolean };
+  return { success: true, cancelled: data.cancelled };
+}
+
+async function handleScraperRetryPage(jobId: unknown, pageId: unknown) {
+  if (typeof jobId !== 'string' || !jobId || typeof pageId !== 'string' || !pageId) {
+    return { success: false, error: 'Missing jobId or pageId' };
+  }
+  const result = await scraperService.retryPage(jobId, pageId);
+  if (!result.success) return { success: false, error: result.error };
+  const data = result.data as { result: unknown };
+  return { success: true, result: data.result };
+}
+
+async function handleScraperGetPageText(jobId: unknown, pageId: unknown) {
+  if (typeof jobId !== 'string' || !jobId || typeof pageId !== 'string' || !pageId) {
+    return { success: false, error: 'Missing jobId or pageId' };
+  }
+  const result = await scraperService.getPageText(jobId, pageId);
+  if (!result.success) return { success: false, error: result.error };
+  return { success: true, text: result.data as string };
+}
+
+async function handleScraperDownloadExportZip(jobId: unknown) {
+  if (typeof jobId !== 'string' || !jobId) return { success: false, error: 'Missing jobId' };
+  try {
+    const result = await scraperService.exportZipBlob(jobId);
+    if (!result.success) return { success: false, error: result.error };
+    const data = result.data as { blob: Blob; fileName: string };
+
+    const objectUrl = URL.createObjectURL(data.blob);
+    const downloadId = await chrome.downloads.download({ url: objectUrl, filename: data.fileName });
+
+    // Revoke once the download has settled so the blob URL doesn't leak for the
+    // remainder of the service worker's lifetime.
+    const onChanged = (delta: chrome.downloads.DownloadDelta) => {
+      if (delta.id === downloadId && delta.state && delta.state.current !== 'in_progress') {
+        URL.revokeObjectURL(objectUrl);
+        chrome.downloads.onChanged.removeListener(onChanged);
+      }
+    };
+    chrome.downloads.onChanged.addListener(onChanged);
+
+    return { success: true, downloadId };
   } catch (e) {
     return { success: false, error: e instanceof Error ? e.message : String(e) };
   }
@@ -450,14 +578,6 @@ chrome.storage.onChanged.addListener((changes) => {
   }
 });
 
-// Écouter les messages depuis le popup ou d'autres parties de l'extension
-chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
-  if (request.action === 'updateBlacklist') {
-      excludeBlacklistedDomains();
-      sendResponse({ success: true });
-  }
-});
-
 // Exécuter au démarrage pour s'assurer que tous les onglets sont à jour
 chrome.runtime.onStartup.addListener(() => {
   excludeBlacklistedDomains();
@@ -466,44 +586,6 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.runtime.onInstalled.addListener(() => {
   excludeBlacklistedDomains();
 });
-
-async function handlePopupAndSaveContact(contact: Contact) {
-  const { contacts = [] } = await chrome.storage.local.get('contacts');
-  const isDuplicate = contacts.some(
-    (c: Contact) => c.phone === contact.phone && c.name === contact.name
-  );
-
-  if (!isDuplicate) {
-    await chrome.storage.local.set({
-      contacts: [contact, ...contacts].slice(0, 100)
-    });
-  }
-
-  return new Promise((resolve) => {
-    chrome.windows.getCurrent((currentWindow) => {
-      const width = 1000;
-      const height = 1000;
-      const left = Math.round((currentWindow?.width || 800) / 2 - width / 2);
-      const top = Math.round((currentWindow?.height || 600) / 2 - height / 2);
-
-      chrome.windows.create({
-        url: chrome.runtime.getURL(`index.html?phone=${encodeURIComponent(contact.phone)}&name=${encodeURIComponent(contact.name)}`),
-        type: 'popup',
-        width,
-        height,
-        left,
-        top
-      }, (_window) => {
-        if (chrome.runtime.lastError) {
-          console.error('Error creating window:', chrome.runtime.lastError);
-          resolve({ success: false });
-        } else {
-          resolve({ success: true });
-        }
-      });
-    });
-  });
-}
 
 async function handlePopupAndSaveMultipleContacts(contacts: Contact[]) {
   try {
@@ -647,14 +729,6 @@ async function handlePopupAndSaveMultipleContacts(contacts: Contact[]) {
   }
 }
 
-async function handleLogin(credentials: { email: string; password: string }) {
-  const result = await authService.login(credentials);
-  if (result.success) {
-    await chrome.storage.local.set({ isLoggedIn: true });
-  }
-  return result;
-}
-
 async function handleOpenLoginPopup() {
   return new Promise((resolve) => {
     chrome.windows.getCurrent((currentWindow) => {
@@ -729,36 +803,6 @@ async function handleSaveScrapedContentToRag(payload: {
   }
 
   return await ragService.saveContentToPlatform(normalizedPayload);
-}
-
-async function handleSaveGroup(group: Group) {
-  const { groups = [] } = await chrome.storage.local.get('groups');
-  const updatedGroups = group.id
-    ? groups.map((g: Group) => g.id === group.id ? group : g)
-    : [...groups, { ...group, id: crypto.randomUUID() }];
-
-  await chrome.storage.local.set({ groups: updatedGroups });
-  return { success: true, group };
-}
-
-async function handleGetGroups() {
-  const { groups = [] } = await chrome.storage.local.get('groups');
-  return groups;
-}
-
-async function handleAssignToGroup(contactId: string, groupId: string) {
-  const { contacts = [], groups = [] } = await chrome.storage.local.get(['contacts', 'groups']);
-  const updatedContacts = contacts.map((c: Contact) =>
-    c.id === contactId ? { ...c, groupId } : c
-  );
-  const group = groups.find((g: Group) => g.id === groupId);
-
-  await chrome.storage.local.set({ contacts: updatedContacts });
-  return {
-    success: true,
-    groupName: group?.name,
-    groupObjective: group?.objective
-  };
 }
 
 chrome.cookies.onChanged.addListener((changeInfo) => {

@@ -6,6 +6,9 @@
   "OBJECTIVES": "الأهداف",
   "LANGUAGE": "اللغة",
   "SETTINGS": "الإعدادات",
+  "YOUTUBE": "يوتيوب",
+  "SCRAPER": "الاستخراج",
+  "DIALER": "الاتصال",
   "login": {
     "title": "تسجيل الدخول EchoParrot",
     "email": "البريد الإلكتروني",
@@ -63,12 +66,6 @@
     "serverError": "لم يعد الخادم معرف المجموعة",
     "noGroupSelected": "لم يتم اختيار مجموعة"
   },
-  "dialer": {
-    "title": "EchoParrot Dialer",
-    "placeholder": "اتصل برقم",
-    "call": "اتصال",
-    "clear": "مسح"
-  },
   "notifications": {
     "success": "تمت العملية بنجاح",
     "error": "خطأ",
@@ -119,24 +116,78 @@
     "errorPushingToGoal": "خطأ في إرسال جهات الاتصال إلى الهدف",
     "noGoalSelected": "الرجاء اختيار هدف"
   },
-  "theme": {
-    "light": "فاتح",
-    "dark": "داكن",
-    "toggle": "تبديل المظهر"
+  "youtube": {
+    "noVideoTitle": "لم يتم العثور على فيديو",
+    "noVideoBody": "افتح فيديو يوتيوب\nلبدء استخراج المحتوى.",
+    "extract": "استخراج بيانات الفيديو",
+    "extracting": "جارٍ استخراج المحتوى…",
+    "connectError": "تعذّر الاتصال. حدّث صفحة يوتيوب وحاول مرة أخرى.",
+    "infoTab": "معلومات",
+    "transcriptTab": "النص",
+    "summaryTab": "الملخص",
+    "noSummary": "لا يوجد محتوى كافٍ في النص لتلخيصه.",
+    "metaTitle": "العنوان",
+    "metaChannel": "القناة",
+    "metaViews": "المشاهدات",
+    "metaDuration": "المدة",
+    "metaUploaded": "تاريخ النشر",
+    "transcriptLines": "{n} سطرًا",
+    "copyAll": "نسخ الكل",
+    "copied": "تم النسخ",
+    "searchPlaceholder": "بحث…",
+    "noTranscript": "لا يتوفر نص لهذا الفيديو.",
+    "noResults": "لا توجد نتائج",
+    "translatingTranscript": "جارٍ ترجمة النص…"
   },
-  "powerDialer": {
-    "title": "Power Dialer",
-    "contactList": "قائمة جهات الاتصال",
-    "selectAll": "تحديد الكل",
-    "deselectAll": "إلغاء تحديد الكل",
-    "callSelected": "الاتصال بالمحدد",
-    "addToGoal": "إضافة إلى الهدف"
+  "chooser": {
+    "title": "ماذا تريد أن تفعل؟",
+    "detected": "تم الكشف",
+    "videoTitle": "استخراج فيديو",
+    "videoDesc": "استخراج النص والبيانات الوصفية وملخص من فيديو يوتيوب.",
+    "websiteTitle": "استخراج موقع",
+    "websiteDesc": "تصفح أي موقع واستخرج صفحاته كنص منظم.",
+    "dialerTitle": "الاتصال",
+    "dialerDesc": "إدارة جهات الاتصال والمجموعات وإجراء المكالمات."
   },
-  "status": {
-    "loading": "جاري التحميل...",
-    "saving": "جاري الحفظ...",
-    "saved": "تم الحفظ بنجاح",
-    "failed": "فشلت العملية",
-    "deleted": "تم الحذف بنجاح"
+  "scraper": {
+    "urlPlaceholder": "رابط الموقع",
+    "discover": "اكتشاف",
+    "discovering": "جارٍ الاكتشاف…",
+    "scrapeSelected": "استخراج المحدد",
+    "scrapeAll": "استخراج الكل",
+    "scraping": "جارٍ الاستخراج…",
+    "exportZip": "تصدير كملف .zip",
+    "sendToRag": "إرسال إلى RAG",
+    "sentToRag": "تم الإرسال إلى RAG",
+    "viewText": "عرض النص",
+    "retry": "إعادة المحاولة",
+    "noPages": "لم يتم اكتشاف صفحات بعد",
+    "apiUnreachable": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "pagesDiscovered": "تم اكتشاف {n} صفحة",
+    "heroTitle": "اكتشف كل صفحة في الموقع",
+    "heroSubtitle": "أدخل رابطًا، تصفح صفحاته الداخلية باستخدام BFS، ثم استخرج كل واحدة كنص منظم عند الطلب.",
+    "discoveredPagesTitle": "الصفحات المكتشفة",
+    "allStatuses": "جميع الحالات",
+    "statusSuccess": "نجاح",
+    "statusError": "خطأ",
+    "statusPending": "قيد الانتظار",
+    "statusCrawling": "قيد الزحف",
+    "searchPlaceholder": "ابحث في الروابط المكتشفة... (اضغط /)",
+    "startingCrawl": "جارٍ بدء الزحف...",
+    "selectedCount": "تم تحديد {n}",
+    "showingRange": "عرض {from}-{to} من {total}",
+    "noMatchFilters": "لا توجد صفحات مطابقة لعوامل التصفية",
+    "pageOf": "صفحة {current} / {total}",
+    "justNow": "الآن",
+    "secondsAgo": "منذ {n} ثانية",
+    "minutesAgo": "منذ {n} دقيقة",
+    "hoursAgo": "منذ {n} ساعة",
+    "copyUrl": "نسخ الرابط",
+    "openPage": "فتح الصفحة",
+    "colStatus": "الحالة",
+    "colUrl": "الرابط",
+    "colDepth": "العمق",
+    "colLastCrawled": "آخر زحف",
+    "colActions": "إجراءات"
   }
 }

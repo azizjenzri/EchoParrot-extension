@@ -3,18 +3,6 @@ export interface LoginParams {
   password: string;
 }
 
-export interface GroupCreationParams {
-  group_name: string;
-  numbers: Array<{
-    name: string;
-    phone: string;
-  }>;
-}
-
-export interface Country {
-  code: string;
-  name: string;
-}
 export interface Contact {
   id: string;
   name: string;
@@ -43,11 +31,6 @@ export interface Group {
 }
 
 
-export interface CallStartResponse {
-  callId?: string;
-  // autres champs retournés par l'API
-}
-
 export interface Goal {
   id: string;
   name: string;
@@ -56,14 +39,6 @@ export interface Goal {
   created_at?: string;
   updated_at?: string;
 }
-export interface CallParams {
-  goal_id: string;  // Notez le underscore (_) au lieu du camelCase
-  numbers: Array<{
-    phone: string;
-    name?: string;
-  }>;
-}
-
 
 export type ApiResponse<T> = {
   success: boolean;

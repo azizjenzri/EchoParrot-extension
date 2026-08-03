@@ -26,6 +26,11 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    // Matches manifest-chrome.json's minimum_chrome_version (88) / manifest-firefox.json's
+    // strict_min_version (109.0) and tsconfig.app.json's target - documents the contract
+    // explicitly instead of relying on Vite's implicit default.
+    target: 'es2020',
+    sourcemap: true,
     rollupOptions: {
       input: {
         popup: resolve(__dirname, 'index.html'),

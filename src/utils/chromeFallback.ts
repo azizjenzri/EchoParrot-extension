@@ -112,6 +112,59 @@ export const installChromeFallback = () => {
           listeners.delete(listener);
         }
       }
+    },
+    // Popup-side previews only need enough of tabs/windows/downloads to avoid
+    // throwing — the real behavior only exists inside an actual extension.
+    tabs: {
+      query(_queryInfo: unknown, callback?: (tabs: unknown[]) => void) {
+        const tabs = [{ id: 1, url: window.location.href, windowId: 1, active: true }];
+        callback?.(tabs);
+        return Promise.resolve(tabs);
+      },
+      sendMessage(_tabId: unknown, _message: unknown, callback?: (response: unknown) => void) {
+        callback?.(undefined);
+        return Promise.resolve(undefined);
+      },
+      create(createProperties?: { url?: string }, callback?: (tab: unknown) => void) {
+        if (createProperties?.url) window.open(createProperties.url, '_blank');
+        const tab = { id: 2 };
+        callback?.(tab);
+        return Promise.resolve(tab);
+      },
+      update() {
+        return Promise.resolve(undefined);
+      }
+    },
+    windows: {
+      create(createData?: { url?: string }, callback?: (win: unknown) => void) {
+        if (createData?.url) window.open(createData.url, '_blank');
+        const win = { id: 3 };
+        callback?.(win);
+        return Promise.resolve(win);
+      },
+      update() {
+        return Promise.resolve(undefined);
+      },
+      getCurrent(callback?: (win: unknown) => void) {
+        const win = { id: 1, left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+        callback?.(win);
+        return Promise.resolve(win);
+      }
+    },
+    downloads: {
+      download(_options: unknown, callback?: (id: number) => void) {
+        callback?.(1);
+        return Promise.resolve(1);
+      },
+      onChanged: {
+        addListener() {},
+        removeListener() {}
+      }
+    },
+    scripting: {
+      executeScript() {
+        return Promise.resolve([]);
+      }
     }
   };
 };

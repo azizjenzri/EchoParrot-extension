@@ -6,6 +6,9 @@
   "OBJECTIVES": "GOALS",
   "LANGUAGE": "Language",
   "SETTINGS": "Settings",
+  "YOUTUBE": "YOUTUBE",
+  "SCRAPER": "SCRAPER",
+  "DIALER": "DIALER",
   "login": {
     "title": "EchoParrot Login",
     "email": "Email",
@@ -63,12 +66,6 @@
     "serverError": "Server did not return group ID",
     "noGroupSelected": "No group selected"
   },
-  "dialer": {
-    "title": "EchoParrot Dialer",
-    "placeholder": "Dial a number",
-    "call": "Call",
-    "clear": "Clear"
-  },
   "notifications": {
     "success": "Operation successful",
     "error": "Error",
@@ -119,28 +116,78 @@
     "errorPushingToGoal": "Error pushing contacts to goal",
     "noGoalSelected": "Please select a goal"
   },
-  "theme": {
-    "light": "Light mode",
-    "dark": "Dark mode",
-    "toggle": "Toggle theme",
-    "current": "Current theme"
+  "youtube": {
+    "noVideoTitle": "No video detected",
+    "noVideoBody": "Open a YouTube video\nto start extracting content.",
+    "extract": "Extract Video Data",
+    "extracting": "Extracting content…",
+    "connectError": "Could not connect. Please refresh YouTube and try again.",
+    "infoTab": "Info",
+    "transcriptTab": "Transcript",
+    "summaryTab": "Summary",
+    "noSummary": "Not enough transcript content to summarize.",
+    "metaTitle": "Title",
+    "metaChannel": "Channel",
+    "metaViews": "Views",
+    "metaDuration": "Duration",
+    "metaUploaded": "Uploaded",
+    "transcriptLines": "{n} lines",
+    "copyAll": "Copy all",
+    "copied": "Copied",
+    "searchPlaceholder": "Search…",
+    "noTranscript": "No transcript available for this video.",
+    "noResults": "No results",
+    "translatingTranscript": "Translating transcript…"
   },
-  "powerDialer": {
-    "title": "Power Dialer",
-    "selectGoal": "Select a goal",
-    "selectGroup": "Select a group",
-    "callList": "Call list"
+  "chooser": {
+    "title": "What do you want to do?",
+    "detected": "Detected",
+    "videoTitle": "Scrape Video",
+    "videoDesc": "Extract transcript, metadata, and summary from a YouTube video.",
+    "websiteTitle": "Scrape Website",
+    "websiteDesc": "Crawl any website and extract its pages as structured text.",
+    "dialerTitle": "Dialer",
+    "dialerDesc": "Manage contacts, groups, and place calls."
   },
-  "validation": {
-    "required": "This field is required",
-    "invalidEmail": "Invalid email",
-    "invalidPhone": "Invalid phone number"
-  },
-  "status": {
-    "loading": "Loading...",
-    "saving": "Saving...",
-    "saved": "Saved successfully",
-    "failed": "Operation failed",
-    "deleted": "Deleted successfully"
+  "scraper": {
+    "urlPlaceholder": "Website URL",
+    "discover": "Discover",
+    "discovering": "Discovering…",
+    "scrapeSelected": "Scrape selected",
+    "scrapeAll": "Scrape all",
+    "scraping": "Scraping…",
+    "exportZip": "Export as .zip",
+    "sendToRag": "Send to RAG",
+    "sentToRag": "Sent to RAG",
+    "viewText": "View text",
+    "retry": "Retry",
+    "noPages": "No pages discovered yet",
+    "apiUnreachable": "Something went wrong. Please try again.",
+    "pagesDiscovered": "{n} pages discovered",
+    "heroTitle": "Discover every page on a website",
+    "heroSubtitle": "Enter a URL, crawl its internal pages via BFS, then extract each one as structured text on demand.",
+    "discoveredPagesTitle": "Discovered Pages",
+    "allStatuses": "All statuses",
+    "statusSuccess": "Success",
+    "statusError": "Error",
+    "statusPending": "Pending",
+    "statusCrawling": "Crawling",
+    "searchPlaceholder": "Search discovered URLs... (press /)",
+    "startingCrawl": "Starting crawl...",
+    "selectedCount": "{n} selected",
+    "showingRange": "Showing {from}-{to} of {total}",
+    "noMatchFilters": "No pages match your filters",
+    "pageOf": "Page {current} / {total}",
+    "justNow": "just now",
+    "secondsAgo": "{n}s ago",
+    "minutesAgo": "{n}m ago",
+    "hoursAgo": "{n}h ago",
+    "copyUrl": "Copy URL",
+    "openPage": "Open page",
+    "colStatus": "Status",
+    "colUrl": "URL",
+    "colDepth": "Depth",
+    "colLastCrawled": "Last Crawled",
+    "colActions": "Actions"
   }
 }

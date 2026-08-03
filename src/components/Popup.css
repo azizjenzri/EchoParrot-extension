@@ -58,6 +58,23 @@ button, .button, .MuiButton-root {
   font-size:30;
 }
 
+/* Chrome sizes the actual popup window from html/body's own dimensions, not
+   from a descendant's width — without this, the popup window collapses to a
+   tiny default and .popup-container's fixed width just overflows it. */
+html, body {
+  width: 420px;
+  min-height: 480px;
+  margin: 0;
+}
+
+/* Toggled on <body> by Popup.tsx when this window is one of the dedicated
+   chrome.windows.create windows (e.g. saving a contact), which need more room
+   than the toolbar dropdown. */
+body.popup-wide {
+  width: 100%;
+  min-height: 100vh;
+}
+
 body {
   font-family: 'Poppins', sans-serif;
   line-height: 1.6;
@@ -89,17 +106,29 @@ body {
   margin-right: 15px;
 }
 
-/* Conteneur principal */
+/* Conteneur principal — sized for the small toolbar popup by default. */
 .popup-container {
-  width: 90vh;
-  min-height: 50vh;
+  width: 420px;
+  max-width: 96vw;
+  min-height: 480px;
+  max-height: 600px;
   padding: 15px;
   font-family: 'Poppins', sans-serif;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   background-color: var(--dark-bg);
   color: var(--dark-text);
   margin: 0 auto;
   position: relative;
+}
+
+/* Used when the popup is opened as its own large chrome.windows.create
+   window (e.g. after saving a contact from a CRM page), which needs more
+   room than the toolbar dropdown. */
+.popup-container--wide {
+  width: 100%;
+  max-width: 960px;
+  max-height: 96vh;
 }
 
 /* Logo */

@@ -172,7 +172,7 @@ export const groupService = {
     }
   },
 
-  async addClientsToExistingGroup(groupId: string, numbers: any[]): Promise<any> {
+  async addClientsToExistingGroup(groupId: string, numbers: any[]): Promise<ApiResponse<Record<string, unknown>>> {
     try {
       // Ensure auth cookies exist
       try {
@@ -225,11 +225,11 @@ export const groupService = {
         const parsed = (() => {
           try { return JSON.parse(text); } catch (e) { return null; }
         })();
-        return { success: false, error: parsed?.error || parsed?.message || text || 'Failed', status: response.status, data: { rawBody: text, parsed } } as any;
+        return { success: false, error: parsed?.error || parsed?.message || text || 'Failed', status: response.status, data: { rawBody: text, parsed } };
       }
 
       const data = JSON.parse(text);
-      return { success: true, data: { ...data, rawBody: text } } as any;
+      return { success: true, data: { ...data, rawBody: text } };
     } catch (error) {
       console.error('❌ [GROUP] addClientsToExistingGroup network error:', error);
       return { success: false, error: 'Network error: ' + String(error) };
@@ -297,7 +297,7 @@ export const goalService = {
   async addClientsToGoal(
     goalId: string,
     clients: Array<{ phone: string; name: string; country?: string; id?: string }>
-  ): Promise<ApiResponse<{ success: boolean }>> {
+  ): Promise<ApiResponse<Record<string, unknown>>> {
     try {
       const payloadClients = {
         goal_id: goalId,
@@ -316,7 +316,7 @@ export const goalService = {
         { endpoint: `${API_BASE}/goals/add_clients_to_goal`, payload: payloadNumbers, label: 'goals/add_clients_to_goal + numbers' }
       ];
 
-      let lastFailure: any = null;
+      let lastFailure: ApiResponse<Record<string, unknown>> | null = null;
 
       for (const attempt of attempts) {
         try {
@@ -339,7 +339,7 @@ export const goalService = {
 
           if (response.ok) {
             const data = parsed ?? { rawBody: text };
-            return { success: true, data: { ...data, rawBody: text, endpoint: attempt.endpoint, payloadType: attempt.label } } as any;
+            return { success: true, data: { ...data, rawBody: text, endpoint: attempt.endpoint, payloadType: attempt.label } };
           }
 
           lastFailure = {
@@ -359,7 +359,7 @@ export const goalService = {
         }
       }
 
-      return lastFailure || { success: false, error: 'Failed to add clients to goal' } as any;
+      return lastFailure || { success: false, error: 'Failed to add clients to goal' };
 
     } catch (error) {
       return { success: false, error: 'Network error: ' + String(error) };
@@ -369,7 +369,7 @@ export const goalService = {
   async addGroupToGoal(
     goalId: string,
     groupId: string
-  ): Promise<ApiResponse<{ success: boolean }>> {
+  ): Promise<ApiResponse<Record<string, unknown>>> {
     try {
       const attempts = [
         {
@@ -394,7 +394,7 @@ export const goalService = {
         }
       ];
 
-      let lastFailure: any = null;
+      let lastFailure: ApiResponse<Record<string, unknown>> | null = null;
 
       for (const attempt of attempts) {
         try {
@@ -422,7 +422,7 @@ export const goalService = {
                 endpoint: attempt.endpoint,
                 payloadType: attempt.label
               }
-            } as any;
+            };
           }
 
           lastFailure = {
@@ -435,7 +435,7 @@ export const goalService = {
               endpoint: attempt.endpoint,
               payloadType: attempt.label
             }
-          } as any;
+          };
         } catch (err) {
           lastFailure = {
             success: false,
@@ -444,11 +444,11 @@ export const goalService = {
               endpoint: attempt.endpoint,
               payloadType: attempt.label
             }
-          } as any;
+          };
         }
       }
 
-      return lastFailure || { success: false, error: 'Failed to add group to goal' } as any;
+      return lastFailure || { success: false, error: 'Failed to add group to goal' };
 
     } catch (error) {
       console.error('[EchoParrot] ❌ addGroupToGoal - Exception:', error);
@@ -480,7 +480,7 @@ export const ragService = {
         return {
           success: false,
           error: 'Missing required RAG payload fields'
-        } as any;
+        };
       }
 
       const storage = await chrome.storage.local.get(['accessToken', 'token', 'refreshToken', 'jwtToken']);
@@ -489,14 +489,9 @@ export const ragService = {
 
       if (!accessToken) {
         try {
-          const cookiesApi = (chrome as any).cookies;
           const [pluginAccessCookie, jwtCookie] = await Promise.all([
-            cookiesApi?.get
-              ? cookiesApi.get({ url: API_COOKIE_URL, name: 'plugin_access_token' }).catch(() => null)
-              : Promise.resolve(null),
-            cookiesApi?.get
-              ? cookiesApi.get({ url: API_COOKIE_URL, name: 'jwt' }).catch(() => null)
-              : Promise.resolve(null)
+            chrome.cookies.get({ url: API_COOKIE_URL, name: 'plugin_access_token' }).catch(() => null),
+            chrome.cookies.get({ url: API_COOKIE_URL, name: 'jwt' }).catch(() => null)
           ]);
           accessToken = pluginAccessCookie?.value || jwtCookie?.value || null;
         } catch {
@@ -505,7 +500,7 @@ export const ragService = {
       }
 
       if (!accessToken && !refreshToken) {
-        return { success: false, error: 'Missing access/refresh token' } as any;
+        return { success: false, error: 'Missing access/refresh token' };
       }
 
       try {
@@ -546,7 +541,7 @@ export const ragService = {
         `${API_BASE}/rag/save-content-to-platform`
       ];
 
-      let lastFailure: any = null;
+      let lastFailure: ApiResponse<any> | null = null;
       for (const endpoint of endpointCandidates) {
         try {
           const response = await fetch(endpoint, {
@@ -570,7 +565,7 @@ export const ragService = {
               success: true,
               status: response.status,
               data: data ?? { rawBody: text, endpoint }
-            } as any;
+            };
           }
 
           lastFailure = {
@@ -582,19 +577,19 @@ export const ragService = {
               parsed: data,
               endpoint
             }
-          } as any;
+          };
         } catch (error) {
           lastFailure = {
             success: false,
             error: 'Network error: ' + String(error),
             data: { endpoint }
-          } as any;
+          };
         }
       }
 
-      return lastFailure || { success: false, error: 'RAG API error' } as any;
+      return lastFailure || { success: false, error: 'RAG API error' };
     } catch (error) {
-      return { success: false, error: 'Network error: ' + String(error) } as any;
+      return { success: false, error: 'Network error: ' + String(error) };
     }
   }
 };

@@ -5,7 +5,17 @@
   "description": "Extension pour gérer les contacts téléphoniques",
   "action": {
     "default_title": "EchoParrot",
-    "default_popup": "index.html"
+    "default_popup": "index.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
   "background": {
     "service_worker": "background.js",
@@ -17,18 +27,15 @@
     "scripting",
     "windows",
     "cookies",
-    "tabs"
+    "tabs",
+    "downloads"
   ],
   "host_permissions": [
-    "<all_urls>",
-    "https://*/*",
-    "https://echoparrot.com/*",
-    "http://*/*"
+    "<all_urls>"
   ],
   "content_scripts": [
     {
       "matches": [
-        "https://contacts.google.com/*",
         "<all_urls>"
       ],
       "js": ["content.js"],
@@ -44,9 +51,7 @@
         "content.css",
         "icons/*",
         "favicon.ico",
-        "assets/favicon.ico",
-        "logo.png",
-        "assets/logo.png"
+        "assets/favicon.ico"
       ],
       "matches": ["<all_urls>"]
     }

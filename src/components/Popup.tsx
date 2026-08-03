@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { CountryCode, getCountries, parsePhoneNumberFromString } from 'libphonenumber-js';
 import { authService, goalService, groupService } from '../utils/api';
 import type { Contact, Goal, Group } from '../types/types';
@@ -14,15 +14,35 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import SettingsIcon from '@mui/icons-material/Settings';
 import TranslateIcon from '@mui/icons-material/Translate';
 import { normalizeWhitespace, sanitizeContactName } from '../utils/sanitizeContact';
+import YoutubeTab from '../popup/youtube/YoutubeTab';
+import ScraperTab from '../popup/scraper/ScraperTab';
+import FeatureChooser, { type ChooserTarget } from '../popup/FeatureChooser';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import './Popup.css';
 
 type Tab = 'CONTACTS' | 'OPTIONS' | 'EXCEPTIONS' | 'GROUPS' | 'OBJECTIVES';
+type View = 'chooser' | ChooserTarget;
 type Country = {
   code: string;
   name: string;
 };
 
 export const Popup = () => {
+  // True when this window was opened by background.ts's handlePopupAndSave*Contact*
+  // (a dedicated large chrome.windows.create window), as opposed to the normal
+  // small toolbar dropdown popup — used to size .popup-container accordingly.
+  const isContactSaveWindow = (() => {
+    const params = new URLSearchParams(window.location.search);
+    return !!(params.get('multi') || params.get('phone'));
+  })();
+
+  // Chrome sizes the popup window itself from <body>'s dimensions (see
+  // Popup.css) — toggle the wide variant on body, not just this component's
+  // own container, so the dedicated contact-save window gets full room.
+  useEffect(() => {
+    document.body.classList.toggle('popup-wide', isContactSaveWindow);
+  }, [isContactSaveWindow]);
+
   // Ajoutez cet état pour gérer le thème
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
@@ -78,6 +98,9 @@ export const Popup = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [fileUrlWarning, setFileUrlWarning] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('CONTACTS');
+  // A contact-save flow opens a fresh popup window with ?phone=/&name= or
+  // ?multi=1 in the URL — land straight in the dialer instead of the chooser.
+  const [view, setView] = useState<View>(isContactSaveWindow ? 'dialer' : 'chooser');
   const [currentLanguage, setCurrentLanguage] = useState<'fr' | 'en' | 'ar'| 'es' | 'de'>(i18n.getLocale());
   
   // États des groupes
@@ -500,12 +523,13 @@ export const Popup = () => {
       });
     }
 
-    const messageListener = (request: any) => {
-      if (request.action === 'saveContacts') {
+    const messageListener = (request: { action?: string; contacts?: Contact[] }) => {
+      if (request.action === 'saveContacts' && request.contacts) {
+        const newContacts = request.contacts;
         setContacts(prevContacts => {
           const updatedContacts = [...prevContacts];
-          
-          request.contacts.forEach((newContact: Contact) => {
+
+          newContacts.forEach((newContact: Contact) => {
             const sanitizedNew = sanitizeContact(newContact);
             const existingIndex = prevContacts.findIndex(c => c.id === newContact.id);
             if (existingIndex >= 0) {
@@ -1066,7 +1090,7 @@ export const Popup = () => {
   // Retourne le code pays ISO du numéro de téléphone (ex: 'FR', 'TN', 'US')
   const getPhoneCountryCode = (phone: string): string => {
     try {
-      const defaultCountry = selectedCountry?.code as any | undefined;
+      const defaultCountry = selectedCountry?.code as CountryCode | undefined;
       const phoneNumber = defaultCountry
         ? parsePhoneNumberFromString(phone, defaultCountry)
         : parsePhoneNumberFromString(phone);
@@ -1391,7 +1415,7 @@ const SettingsMenu = ({
                 {/* Status filter */}
                 <select
                   value={statusFilter}
-                  onChange={e => setStatusFilter(e.target.value as any)}
+                  onChange={e => setStatusFilter(e.target.value as 'ALL' | 'called' | 'failed' | 'skipped' | 'pending')}
                   style={{
                     padding: '6px 8px', borderRadius: 8, fontSize: 12, fontWeight: 600,
                     background: 'var(--dark-card)', border: '1.5px solid var(--dark-border)',
@@ -1408,7 +1432,7 @@ const SettingsMenu = ({
                 {/* Sort */}
                 <select
                   value={sortBy}
-                  onChange={e => setSortBy(e.target.value as any)}
+                  onChange={e => setSortBy(e.target.value as 'date' | 'name' | 'status')}
                   style={{
                     padding: '6px 8px', borderRadius: 8, fontSize: 12, fontWeight: 600,
                     background: 'var(--dark-card)', border: '1.5px solid var(--dark-border)',
@@ -1424,12 +1448,6 @@ const SettingsMenu = ({
 
             {/* ── Country filter bar ── */}
             {contacts.length > 0 && (() => {
-              const countryCounts: Record<string, number> = {};
-              contacts.forEach(c => {
-                const cc = getPhoneCountryCode(c.phone);
-                const key = cc || '__none__';
-                countryCounts[key] = (countryCounts[key] || 0) + 1;
-              });
               const hasMultiple = Object.keys(countryCounts).length > 1;
               if (!hasMultiple) return null;
               const countryNames = new Intl.DisplayNames([currentLanguage], { type: 'region' });
@@ -1493,34 +1511,7 @@ const SettingsMenu = ({
                     📋 {i18n.contact.noContacts()}
                   </div>
                 );
-                const q = searchQuery.trim().toLowerCase();
-                const statusOrder: Record<string, number> = { called: 0, failed: 1, skipped: 2, pending: 3 };
-                const filtered = contacts
-                  .filter(contact => {
-                    if (countryFilter !== 'ALL') {
-                      const cc = getPhoneCountryCode(contact.phone) || '__none__';
-                      if (cc !== countryFilter) return false;
-                    }
-                    if (statusFilter !== 'ALL') {
-                      const s = contact.lastCallStatus || 'pending';
-                      if (s !== statusFilter) return false;
-                    }
-                    if (q) {
-                      const name = (contact.name || '').toLowerCase();
-                      const phone = (contact.phone || '').replace(/\s/g, '');
-                      if (!name.includes(q) && !phone.includes(q.replace(/\s/g, ''))) return false;
-                    }
-                    return true;
-                  })
-                  .sort((a, b) => {
-                    if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
-                    if (sortBy === 'status') {
-                      const sa = statusOrder[a.lastCallStatus || 'pending'] ?? 3;
-                      const sb = statusOrder[b.lastCallStatus || 'pending'] ?? 3;
-                      return sa - sb;
-                    }
-                    return (b.timestamp || '').localeCompare(a.timestamp || '');
-                  });
+                const filtered = filteredContacts;
                 if (filtered.length === 0) return (
                   <div style={{
                     padding: '30px 20px', textAlign: 'center',
@@ -2078,20 +2069,84 @@ const SettingsMenu = ({
     }
   };
 
-  const tabStyle = (tabName: Tab) => 
+  const tabStyle = (tabName: Tab) =>
     `tab-button ${activeTab === tabName ? 'active' : ''}`;
+
+  const countryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    contacts.forEach(c => {
+      const cc = getPhoneCountryCode(c.phone);
+      const key = cc || '__none__';
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }, [contacts, selectedCountry]);
+
+  const filteredContacts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const statusOrder: Record<string, number> = { called: 0, failed: 1, skipped: 2, pending: 3 };
+    return contacts
+      .filter(contact => {
+        if (countryFilter !== 'ALL') {
+          const cc = getPhoneCountryCode(contact.phone) || '__none__';
+          if (cc !== countryFilter) return false;
+        }
+        if (statusFilter !== 'ALL') {
+          const s = contact.lastCallStatus || 'pending';
+          if (s !== statusFilter) return false;
+        }
+        if (q) {
+          const name = (contact.name || '').toLowerCase();
+          const phone = (contact.phone || '').replace(/\s/g, '');
+          if (!name.includes(q) && !phone.includes(q.replace(/\s/g, ''))) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
+        if (sortBy === 'status') {
+          const sa = statusOrder[a.lastCallStatus || 'pending'] ?? 3;
+          const sb = statusOrder[b.lastCallStatus || 'pending'] ?? 3;
+          return sa - sb;
+        }
+        return (b.timestamp || '').localeCompare(a.timestamp || '');
+      });
+  }, [contacts, countryFilter, statusFilter, searchQuery, sortBy, selectedCountry]);
 
   const canAccessPopup = isLoggedIn;
   
 
 return (
-  <div className="popup-container" dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
+  <div
+    className={`popup-container${isContactSaveWindow ? ' popup-container--wide' : ''}`}
+    dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}
+  >
     {/* Header avec logo et actions (toujours visible) */}
-    {canAccessPopup &&   <img 
-    src={theme === 'dark' ? favicon : logo1} 
-    alt="Logo" 
-    className="main-logo" 
+    {(view !== 'dialer' || canAccessPopup) &&   <img
+    src={theme === 'dark' ? favicon : logo1}
+    alt="Logo"
+    className="main-logo"
   />}
+    {view !== 'chooser' && (view !== 'dialer' || canAccessPopup) && (
+      <span
+        style={{
+          position: 'absolute',
+          left: 60,
+          top: 18,
+          fontSize: 10,
+          fontWeight: 700,
+          letterSpacing: '0.05em',
+          padding: '3px 8px',
+          borderRadius: 999,
+          background: 'var(--dark-transparent)',
+          border: '1px solid var(--dark-border)',
+          color: 'var(--dark-placeholder)',
+          zIndex: 101,
+        }}
+      >
+        {view === 'youtube' ? i18n.t('YOUTUBE') : view === 'scraper' ? i18n.t('SCRAPER') : i18n.t('DIALER')}
+      </span>
+    )}
     <div className="header-container">
       
       
@@ -2121,81 +2176,99 @@ return (
       </div>
     
 
-    {!canAccessPopup ? (
-      <div className="login-container">
-        {/* Logo du login */}
-        <img 
-  src={theme === 'dark' ? favicon : logo1} 
-  alt="Logo" 
-  className="login-logo" 
-/>
-        <h2>{i18n.login.title()}</h2>
-        <input
-          type="email"
-          placeholder={i18n.login.email()}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="input-field input-field-large mb-10"
-        />
-        <input
-          type="password"
-          placeholder={i18n.login.password()}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="input-field input-field-large mb-20"
-        />
+    {view === 'chooser' && <FeatureChooser onSelect={setView} />}
 
-        <div>
-          <button 
-            onClick={handleLogin}
-            disabled={loading}
-            className="button button-transparent"
-            style={{ width: '100%', fontFamily:'Poppins' }}
-          >
-            {loading ? i18n.login.loading() : i18n.login.submit()}
-          </button>
-        </div>
-        {error && <p style={{ color: 'var(--dark-danger)', marginTop: '10px' }}>{error}</p>}
-      </div>
-    ) : (
-      <>
-        <div className="tab-container">
-          <div className="tab-buttons">
+    {view !== 'chooser' && (
+      <button
+        onClick={() => setView('chooser')}
+        className="button button-transparent"
+        style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}
+      >
+        <ArrowBackIcon fontSize="small" /> {i18n.buttons.back()}
+      </button>
+    )}
+
+    {view === 'youtube' && <YoutubeTab currentLanguage={currentLanguage} />}
+
+    {view === 'scraper' && <ScraperTab />}
+
+    {view === 'dialer' && (
+      !canAccessPopup ? (
+        <div className="login-container">
+          {/* Logo du login */}
+          <img
+    src={theme === 'dark' ? favicon : logo1}
+    alt="Logo"
+    className="login-logo"
+  />
+          <h2>{i18n.login.title()}</h2>
+          <input
+            type="email"
+            placeholder={i18n.login.email()}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input-field input-field-large mb-10"
+          />
+          <input
+            type="password"
+            placeholder={i18n.login.password()}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="input-field input-field-large mb-20"
+          />
+
+          <div>
             <button
-              onClick={() => setActiveTab('CONTACTS')}
-              className={tabStyle('CONTACTS')}
+              onClick={handleLogin}
+              disabled={loading}
+              className="button button-transparent"
+              style={{ width: '100%', fontFamily:'Poppins' }}
             >
-              {i18n.t('CONTACTS')}
-            </button>
-            <button
-              onClick={() => setActiveTab('GROUPS')}
-              className={tabStyle('GROUPS')}
-            >
-              {i18n.t('GROUPS')}
-            </button>
-            <button
-              onClick={() => setActiveTab('OBJECTIVES')}
-              className={tabStyle('OBJECTIVES')}
-            >
-              {i18n.t('OBJECTIVES')}
-            </button>
-            <button
-              onClick={() => setActiveTab('OPTIONS')}
-              className={tabStyle('OPTIONS')}
-            >
-              {i18n.t('OPTIONS')}
-            </button>
-            <button
-              onClick={() => setActiveTab('EXCEPTIONS')}
-              className={tabStyle('EXCEPTIONS')}
-            >
-              {i18n.t('EXCEPTIONS')}
+              {loading ? i18n.login.loading() : i18n.login.submit()}
             </button>
           </div>
+          {error && <p style={{ color: 'var(--dark-danger)', marginTop: '10px' }}>{error}</p>}
         </div>
+      ) : (
+        <>
+          <div className="tab-container">
+            <div className="tab-buttons">
+              <button
+                onClick={() => setActiveTab('CONTACTS')}
+                className={tabStyle('CONTACTS')}
+              >
+                {i18n.t('CONTACTS')}
+              </button>
+              <button
+                onClick={() => setActiveTab('GROUPS')}
+                className={tabStyle('GROUPS')}
+              >
+                {i18n.t('GROUPS')}
+              </button>
+              <button
+                onClick={() => setActiveTab('OBJECTIVES')}
+                className={tabStyle('OBJECTIVES')}
+              >
+                {i18n.t('OBJECTIVES')}
+              </button>
+              <button
+                onClick={() => setActiveTab('OPTIONS')}
+                className={tabStyle('OPTIONS')}
+              >
+                {i18n.t('OPTIONS')}
+              </button>
+              <button
+                onClick={() => setActiveTab('EXCEPTIONS')}
+                className={tabStyle('EXCEPTIONS')}
+              >
+                {i18n.t('EXCEPTIONS')}
+              </button>
+            </div>
+          </div>
 
-        {renderTabContent()}
-      </>
+          {renderTabContent()}
+        </>
+      )
     )}
 
     {fileUrlWarning && (

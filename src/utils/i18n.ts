@@ -16,6 +16,9 @@ interface TranslationSchema {
   OBJECTIVES: string;
   SETTINGS: string;
   LANGUAGE: string;
+  YOUTUBE: string;
+  SCRAPER: string;
+  DIALER: string;
 
   // Nested objects
   login: {
@@ -75,12 +78,6 @@ interface TranslationSchema {
     serverError: string;
     noGroupSelected: string;
   };
-  dialer: {
-    title: string;
-    placeholder: string;
-    call: string;
-    clear: string;
-  };
   notifications: {
     success: string;
     error: string;
@@ -131,34 +128,79 @@ interface TranslationSchema {
     errorPushingToGoal: string;
     noGoalSelected: string;
   };
-  theme: {
-    light: string;
-    dark: string;
-    toggle: string;
-    current?: string;
+  youtube: {
+    noVideoTitle: string;
+    noVideoBody: string;
+    extract: string;
+    extracting: string;
+    connectError: string;
+    infoTab: string;
+    transcriptTab: string;
+    summaryTab: string;
+    noSummary: string;
+    metaTitle: string;
+    metaChannel: string;
+    metaViews: string;
+    metaDuration: string;
+    metaUploaded: string;
+    transcriptLines: string;
+    copyAll: string;
+    copied: string;
+    searchPlaceholder: string;
+    noTranscript: string;
+    noResults: string;
+    translatingTranscript: string;
   };
-  powerDialer: {
+  chooser: {
     title: string;
-    contactList?: string;
-    selectAll?: string;
-    deselectAll?: string;
-    callSelected?: string;
-    addToGoal?: string;
-    selectGoal?: string;
-    selectGroup?: string;
-    callList?: string;
+    detected: string;
+    videoTitle: string;
+    videoDesc: string;
+    websiteTitle: string;
+    websiteDesc: string;
+    dialerTitle: string;
+    dialerDesc: string;
   };
-  status: {
-    loading: string;
-    saving: string;
-    saved: string;
-    failed: string;
-    deleted: string;
-  };
-  validation?: {
-    required?: string;
-    invalidEmail?: string;
-    invalidPhone?: string;
+  scraper: {
+    urlPlaceholder: string;
+    discover: string;
+    discovering: string;
+    scrapeSelected: string;
+    scrapeAll: string;
+    scraping: string;
+    exportZip: string;
+    sendToRag: string;
+    sentToRag: string;
+    viewText: string;
+    retry: string;
+    noPages: string;
+    apiUnreachable: string;
+    pagesDiscovered: string;
+    heroTitle: string;
+    heroSubtitle: string;
+    discoveredPagesTitle: string;
+    allStatuses: string;
+    statusSuccess: string;
+    statusError: string;
+    statusPending: string;
+    statusCrawling: string;
+    searchPlaceholder: string;
+    startingCrawl: string;
+    selectedCount: string;
+    showingRange: string;
+    noMatchFilters: string;
+    pageOf: string;
+    justNow: string;
+    secondsAgo: string;
+    minutesAgo: string;
+    hoursAgo: string;
+    copyUrl: string;
+    openPage: string;
+    colStatus: string;
+    colUrl: string;
+    colDepth: string;
+    colLastCrawled: string;
+    colActions: string;
   };
 }
 
@@ -251,15 +293,6 @@ class I18n {
     };
   }
 
-  public get dialer() {
-    return {
-      title: (): string => this.t('dialer').title,
-      placeholder: (): string => this.t('dialer').placeholder,
-      call: (): string => this.t('dialer').call,
-      clear: (): string => this.t('dialer').clear
-    };
-  }
-
   public get notifications() {
     return {
       success: (): string => this.t('notifications').success,
@@ -323,45 +356,88 @@ class I18n {
     };
   }
 
-  public get theme() {
+  public get youtube() {
     return {
-      light: (): string => this.t('theme').light,
-      dark: (): string => this.t('theme').dark,
-      toggle: (): string => this.t('theme').toggle,
-      current: (): string => this.t('theme').current || 'Current theme'
+      noVideoTitle: (): string => this.t('youtube').noVideoTitle,
+      noVideoBody: (): string => this.t('youtube').noVideoBody,
+      extract: (): string => this.t('youtube').extract,
+      extracting: (): string => this.t('youtube').extracting,
+      connectError: (): string => this.t('youtube').connectError,
+      infoTab: (): string => this.t('youtube').infoTab,
+      transcriptTab: (): string => this.t('youtube').transcriptTab,
+      summaryTab: (): string => this.t('youtube').summaryTab,
+      noSummary: (): string => this.t('youtube').noSummary,
+      metaTitle: (): string => this.t('youtube').metaTitle,
+      metaChannel: (): string => this.t('youtube').metaChannel,
+      metaViews: (): string => this.t('youtube').metaViews,
+      metaDuration: (): string => this.t('youtube').metaDuration,
+      metaUploaded: (): string => this.t('youtube').metaUploaded,
+      transcriptLines: (n: number): string => this.t('youtube').transcriptLines.replace('{n}', n.toString()),
+      copyAll: (): string => this.t('youtube').copyAll,
+      copied: (): string => this.t('youtube').copied,
+      searchPlaceholder: (): string => this.t('youtube').searchPlaceholder,
+      noTranscript: (): string => this.t('youtube').noTranscript,
+      noResults: (): string => this.t('youtube').noResults,
+      translatingTranscript: (): string => this.t('youtube').translatingTranscript
     };
   }
 
-  public get powerDialer() {
+  public get chooser() {
     return {
-      title: (): string => this.t('powerDialer').title,
-      contactList: (): string => this.t('powerDialer').contactList || 'Contact list',
-      selectAll: (): string => this.t('powerDialer').selectAll || 'Select all',
-      deselectAll: (): string => this.t('powerDialer').deselectAll || 'Deselect all',
-      callSelected: (): string => this.t('powerDialer').callSelected || 'Call selected',
-      addToGoal: (): string => this.t('powerDialer').addToGoal || 'Add to goal',
-      selectGoal: (): string => this.t('powerDialer').selectGoal || 'Select a goal',
-      selectGroup: (): string => this.t('powerDialer').selectGroup || 'Select a group',
-      callList: (): string => this.t('powerDialer').callList || 'Call list'
+      title: (): string => this.t('chooser').title,
+      detected: (): string => this.t('chooser').detected,
+      videoTitle: (): string => this.t('chooser').videoTitle,
+      videoDesc: (): string => this.t('chooser').videoDesc,
+      websiteTitle: (): string => this.t('chooser').websiteTitle,
+      websiteDesc: (): string => this.t('chooser').websiteDesc,
+      dialerTitle: (): string => this.t('chooser').dialerTitle,
+      dialerDesc: (): string => this.t('chooser').dialerDesc
     };
   }
 
-  public get status() {
+  public get scraper() {
     return {
-      loading: (): string => this.t('status').loading,
-      saving: (): string => this.t('status').saving,
-      saved: (): string => this.t('status').saved,
-      failed: (): string => this.t('status').failed,
-      deleted: (): string => this.t('status').deleted
-    };
-  }
-
-  public get validation() {
-    const val = this.t('validation');
-    return {
-      required: (): string => val?.required || 'This field is required',
-      invalidEmail: (): string => val?.invalidEmail || 'Invalid email',
-      invalidPhone: (): string => val?.invalidPhone || 'Invalid phone number'
+      urlPlaceholder: (): string => this.t('scraper').urlPlaceholder,
+      discover: (): string => this.t('scraper').discover,
+      discovering: (): string => this.t('scraper').discovering,
+      scrapeSelected: (): string => this.t('scraper').scrapeSelected,
+      scrapeAll: (): string => this.t('scraper').scrapeAll,
+      scraping: (): string => this.t('scraper').scraping,
+      exportZip: (): string => this.t('scraper').exportZip,
+      sendToRag: (): string => this.t('scraper').sendToRag,
+      sentToRag: (): string => this.t('scraper').sentToRag,
+      viewText: (): string => this.t('scraper').viewText,
+      retry: (): string => this.t('scraper').retry,
+      noPages: (): string => this.t('scraper').noPages,
+      apiUnreachable: (): string => this.t('scraper').apiUnreachable,
+      pagesDiscovered: (n: number): string => this.t('scraper').pagesDiscovered.replace('{n}', n.toString()),
+      heroTitle: (): string => this.t('scraper').heroTitle,
+      heroSubtitle: (): string => this.t('scraper').heroSubtitle,
+      discoveredPagesTitle: (): string => this.t('scraper').discoveredPagesTitle,
+      allStatuses: (): string => this.t('scraper').allStatuses,
+      statusSuccess: (): string => this.t('scraper').statusSuccess,
+      statusError: (): string => this.t('scraper').statusError,
+      statusPending: (): string => this.t('scraper').statusPending,
+      statusCrawling: (): string => this.t('scraper').statusCrawling,
+      searchPlaceholder: (): string => this.t('scraper').searchPlaceholder,
+      startingCrawl: (): string => this.t('scraper').startingCrawl,
+      selectedCount: (n: number): string => this.t('scraper').selectedCount.replace('{n}', n.toString()),
+      showingRange: (from: number, to: number, total: number): string =>
+        this.t('scraper').showingRange.replace('{from}', from.toString()).replace('{to}', to.toString()).replace('{total}', total.toString()),
+      noMatchFilters: (): string => this.t('scraper').noMatchFilters,
+      pageOf: (current: number, total: number): string =>
+        this.t('scraper').pageOf.replace('{current}', current.toString()).replace('{total}', total.toString()),
+      justNow: (): string => this.t('scraper').justNow,
+      secondsAgo: (n: number): string => this.t('scraper').secondsAgo.replace('{n}', n.toString()),
+      minutesAgo: (n: number): string => this.t('scraper').minutesAgo.replace('{n}', n.toString()),
+      hoursAgo: (n: number): string => this.t('scraper').hoursAgo.replace('{n}', n.toString()),
+      copyUrl: (): string => this.t('scraper').copyUrl,
+      openPage: (): string => this.t('scraper').openPage,
+      colStatus: (): string => this.t('scraper').colStatus,
+      colUrl: (): string => this.t('scraper').colUrl,
+      colDepth: (): string => this.t('scraper').colDepth,
+      colLastCrawled: (): string => this.t('scraper').colLastCrawled,
+      colActions: (): string => this.t('scraper').colActions
     };
   }
 

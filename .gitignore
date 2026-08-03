@@ -12,6 +12,12 @@ node_modules
 dist-ssr
 *.local
 
+# Generated build/package outputs - rebuilt via `npm run build:chromium`/`build:firefox`
+dist-chromium/
+dist-firefox/
+packages/
+echoparrot-xpi/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
